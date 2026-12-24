@@ -7,7 +7,8 @@
  * ■ 시트 (이 스크립트가 붙은 스프레드시트에 자동으로 만들어집니다)
  *   codes    : studentId | grade | cls | num | code | updatedAt | note
  *   bookings : bookingId | seatId | cap | leaderId | membersJson | consentsJson | status | createdAt | updatedAt | expiresAt
- *   config   : key | value      (isOpen, openAt, closeAt, notice, blockedSeats, holdMinutes)
+ *              (헤더는 그대로 유지. expiresAt 칸은 비워 둔다 — 홀드 시간 없음. 확정 시각은 confirmed 일 때 updatedAt)
+ *   config   : key | value      (isOpen, openAt, closeAt, notice, blockedSeats — 예전 holdMinutes 행은 무시)
  *   admins   : adminId | password | role | label | active | updatedAt
  *
  * ■ 준비 순서 (처음 한 번)
@@ -24,10 +25,16 @@
  *
  * ■ 꼭 기억하세요
  *   · 예매는 처음에 **닫힘(isOpen=false)** 상태입니다. 관리자가 [예매 오픈하기]를 눌러야 열립니다.
- *   · 좌석은 [신청하기]를 누르는 순간부터 holdMinutes(기본 3분) 동안 **예약대기중**으로 잠깁니다.
- *     · 그 시간 안에 친구 전원이 동의하면 즉시 **확정**, 한 명이라도 거절하거나 시간이 지나면
- *       자동으로 풀려서(expired / cancelled) 다른 팀이 다시 신청할 수 있습니다.
- *     · 잠긴 시간과 확정 여부는 LockService 로 한 줄로 세워 처리하므로 같은 좌석에 두 팀이 확정되는 일이 없습니다.
+ *   · **대기(홀드) 시간은 없습니다.** [신청하기]는 좌석을 잠그지 않으므로 같은 좌석에 여러 팀이 동시에 도전합니다.
+ *     · 초대받은 친구 **전원이 동의(accept)를 누른 순간** LockService 잠금 안에서 즉시 **확정**됩니다(동의 완료 선착순).
+ *     · 이미 다른 팀이 확정한 좌석이면 그 팀은 확정되지 않고 **lost** 로 저장되며, 마지막에 동의를 누른 학생에게
+ *       SEAT_TAKEN 안내("다른 팀이 먼저 확정했어요. 다른 좌석에 다시 신청해 주세요.")를 돌려줍니다.
+ *     · 한 학생은 동의(accept)한 멤버(신청자 포함)로서 pending·confirmed 팀을 최대 1개만 가질 수 있습니다.
+ *       아직 동의하지 않은 초대(pending)는 아무것도 잠그지 않습니다.
+ *     · 취소는 신청자(팀을 만든 사람)만, pending 상태일 때만 할 수 있습니다. 동의한 팀원은 동의를 되돌릴 수 없고,
+ *       초대받은 팀원이 거절하면 팀 신청 전체가 cancelled 됩니다. 확정된 팀은 관리자만 취소할 수 있습니다.
+ *     · 팀이 cancelled 또는 lost 가 되면 그 팀에서 동의했던 학생들은 자유로워져 다른 팀에 다시 신청·동의할 수 있습니다.
+ *     · status 값: 'pending' | 'confirmed' | 'cancelled' | 'lost' (예전 'expired' 는 종료 상태로 취급)
  *   · 관리자 계정(아이디·비밀번호)은 난수표로 발급됩니다. 이 파일에는 관리자 암호를 적지 않습니다.
  *   · admins 시트와 학생 고유코드는 선생님 계정의 비공개 시트에만 있습니다.
  *     공개 저장소(GitHub)나 웹에 올리지 마세요.
@@ -64,12 +71,9 @@ var CONFIG_DEFAULTS = {
   openAt: '',             /* 선택: 이 시각 전에는 열리지 않음 (ISO 8601) */
   closeAt: '',            /* 선택: 이 시각 이후에는 자동 닫힘 (ISO 8601) */
   notice: '',             /* 선택: 학생 화면 안내 문구 */
-  blockedSeats: '',       /* 관리자가 강제 마감한 좌석 (쉼표 구분, 예: "A03,C05") */
-  holdMinutes: '3'        /* 좌석 임시 홀드(예약대기) 시간: 기본 3분, 1~30분 */
+  blockedSeats: ''        /* 관리자가 강제 마감한 좌석 (쉼표 구분, 예: "A03,C05") */
 };
-var HOLD_MIN_DEFAULT = 3;
-var HOLD_MIN_LIMIT = 1;
-var HOLD_MAX_LIMIT = 30;
+/* 좌석 홀드(예약대기) 시간은 없어졌습니다. config 시트에 남아 있는 holdMinutes 행은 읽기만 하고 무시합니다. */
 
 /* 역할 등급: staff(조회·코드 재발급) < admin(운영 전반) < master(총괄: 관리자 계정까지) */
 var ROLE_LEVEL = { staff: 1, admin: 2, master: 3 };
@@ -158,7 +162,7 @@ function doPost(e) {
 function dispatch_(p) {
   var action = String(p.action || '').trim();
   switch (action) {
-    /* 학생 (status·login 도 잠금 안에서 만료된 홀드를 먼저 정리한다) */
+    /* 학생 — status 는 읽기 전용(잠금 없음), 상태를 바꾸는 요청은 모두 잠금 안에서 처리 */
     case 'status': return apiStatus_();
     case 'login': return withLock_(function () { return apiLogin_(p); });
     case 'apply': return withLock_(function () { return apiApply_(p); });
@@ -408,33 +412,28 @@ function publicConfig_(cfg) {
     openAt: cfg.openAt || '',
     closeAt: cfg.closeAt || '',
     notice: cfg.notice || '',
-    blockedSeats: Object.keys(blockedSet_(cfg)).sort(),
-    holdMinutes: holdMinutes_(cfg)
+    blockedSeats: Object.keys(blockedSet_(cfg)).sort()
   };
 }
-/* 좌석 임시 홀드(예약대기) 시간 — config.holdMinutes, 기본 3분, 1~30분 */
-function holdMinutes_(cfg) {
-  var n = Number(cfg && cfg.holdMinutes);
-  if (!isFinite(n) || n < HOLD_MIN_LIMIT || n > HOLD_MAX_LIMIT) n = HOLD_MIN_DEFAULT;
-  return Math.round(n);
-}
-
-/* 만료된 예약대기(pending)를 expired 로 정리한다. 잠금(LockService) 안에서 불러야 한다. */
-function expireStale_(bookings, nowMs) {
-  var now = nowMs || Date.now(), changed = 0;
+/* 활성 팀(pending | confirmed)에서 동의(accept)한 멤버만 '붙잡힌 학생'이다.
+ * 초대만 받고 아직 동의하지 않은 멤버(pending)는 아무것도 잠그지 않는다. */
+function acceptedBusy_(bookings) {
+  var busy = {};
   for (var i = 0; i < bookings.length; i++) {
     var b = bookings[i];
-    if (b.status !== 'pending') continue;
-    var exp = ts_(b.expiresAt);
-    if (exp && now >= exp) {
-      b.status = 'expired';
-      b.updatedAt = nowIso_();
-      if (b.row) saveBooking_(b);
-      changed++;
+    if (b.status !== 'pending' && b.status !== 'confirmed') continue;
+    for (var j = 0; j < b.members.length; j++) {
+      var id = b.members[j];
+      if (b.consents[id] !== 'accept') continue;
+      if (busy[id] === 'confirmed') continue;
+      busy[id] = b.status;
     }
   }
-  return changed;
+  return busy;
 }
+var MSG_SEAT_TAKEN = '이미 확정된 좌석입니다. 다른 좌석을 선택해 주세요.';
+var MSG_LOST = '다른 팀이 먼저 확정했어요. 다른 좌석에 다시 신청해 주세요.';
+var MSG_CONFIRMED = '모든 친구가 동의했습니다! 좌석이 확정됐어요.';
 
 /* 예매 열림 상태 계산: 수동 스위치 + 선택적 오픈/마감 시각 */
 function openState_(cfg) {
@@ -476,7 +475,7 @@ function publicBooking_(b, viewerId) {
     bookingId: b.bookingId, seatId: b.seatId, cap: b.cap, leaderId: b.leaderId,
     members: b.members.slice(), consents: JSON.parse(JSON.stringify(b.consents)),
     status: b.status, createdAt: b.createdAt, updatedAt: b.updatedAt,
-    expiresAt: b.expiresAt || '',
+    confirmedAt: b.status === 'confirmed' ? b.updatedAt : '',
     isLeader: b.leaderId === viewerId, myConsent: b.consents[viewerId] || ''
   };
 }
@@ -484,43 +483,45 @@ function allAccepted_(b) {
   for (var i = 0; i < b.members.length; i++) if (b.consents[b.members[i]] !== 'accept') return false;
   return true;
 }
-function fmtRemain_(ms) {
-  var s = Math.max(0, Math.ceil(ms / 1000));
-  var m = Math.floor(s / 60), r = s % 60;
-  return m + ':' + (r < 10 ? '0' : '') + r;
+function bookingEndedMessage_(status) {
+  if (status === 'confirmed') return '이미 확정된 신청입니다.';
+  if (status === 'lost') return MSG_LOST;
+  if (status === 'expired') return '종료된 신청입니다.';
+  return '이미 취소된 신청입니다.';
 }
 
 /* ── 학생 API ─────────────────────────────────────────────── */
 
 /* 공개 현황 — 개인정보·코드 없이 좌석 상태만
- * seats: [{ seatId, state: 'confirmed' | 'pending' | 'blocked', expiresAt }]
- *  · pending = 예약대기중(임시 홀드). expiresAt 이 지나면 자동으로 expired 처리되고 다시 신청할 수 있다. */
+ * seats: [{ seatId, state: 'confirmed' | 'blocked' | 'open', challengers }]
+ *  · confirmed = 확정되어 마감된 좌석.   blocked = 관리자가 강제 마감한 좌석.
+ *  · open + challengers(N) = 아직 확정 전이고 지금 N개 팀이 도전(동의 대기) 중인 좌석.
+ *    좌석을 잠그지 않으므로 누구나 계속 신청할 수 있다. */
 function apiStatus_() {
   var cfg = loadConfig_();
   var st = openState_(cfg);
   var blocked = blockedSet_(cfg);
   var bookings = readBookings_();
-  var nowMs = Date.now();
   var agg = {};
-  SEAT_DEFS.forEach(function (s) { agg[s.id] = { seatId: s.id, state: '', expiresAt: '' }; });
+  SEAT_DEFS.forEach(function (s) { agg[s.id] = { seatId: s.id, state: '', challengers: 0 }; });
   bookings.forEach(function (b) {
     var a = agg[b.seatId];
     if (!a) return;
-    if (b.status === 'pending' && b.expiresAt) {
-      var expMs = new Date(b.expiresAt).getTime();
-      if (!isNaN(expMs) && nowMs >= expMs) return;
-    }
-    if (b.status === 'confirmed') { a.state = 'confirmed'; a.expiresAt = ''; }
-    else if (b.status === 'pending' && !a.state) { a.state = 'pending'; a.expiresAt = b.expiresAt || ''; }
+    if (b.status === 'confirmed') a.state = 'confirmed';
+    else if (b.status === 'pending' && a.state !== 'confirmed') a.challengers += 1;
   });
   Object.keys(blocked).forEach(function (id) {
-    if (agg[id] && agg[id].state !== 'confirmed') { agg[id].state = 'blocked'; agg[id].expiresAt = ''; }
+    if (agg[id] && agg[id].state !== 'confirmed') { agg[id].state = 'blocked'; agg[id].challengers = 0; }
   });
   var seats = [];
-  Object.keys(agg).forEach(function (k) { if (agg[k].state) seats.push(agg[k]); });
+  Object.keys(agg).forEach(function (k) {
+    var a = agg[k];
+    if (!a.state && !a.challengers) return;
+    seats.push({ seatId: a.seatId, state: a.state || 'open', challengers: a.state ? 0 : a.challengers });
+  });
   return {
     ok: true, isOpen: st.isOpen, reason: st.reason, openAt: st.openAt, closeAt: st.closeAt,
-    notice: st.notice, holdMinutes: holdMinutes_(cfg), serverNow: st.serverNow, seats: seats
+    notice: st.notice, serverNow: st.serverNow, seats: seats
   };
 }
 
@@ -530,7 +531,6 @@ function apiLogin_(p) {
   var me = verifyStudent_(codes, p.studentId, p.code);
   if (!me) return err_('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 확인해 주세요.');
   var bookings = readBookings_();
-  expireStale_(bookings, Date.now());
   var active = [], lastEnded = null;
   bookings.forEach(function (b) {
     if (b.members.indexOf(me.studentId) < 0) return;
@@ -544,11 +544,11 @@ function apiLogin_(p) {
   return {
     ok: true, studentId: me.studentId, grade: me.grade, cls: me.cls, num: me.num,
     active: active, lastEnded: lastEnded,
-    holdMinutes: holdMinutes_(cfg),
     open: openState_(cfg), serverNow: nowIso_()
   };
 }
 
+/* 신청(신청자) — 좌석을 잠그지 않는다. 같은 좌석에 여러 팀이 도전할 수 있다. */
 function apiApply_(p) {
   var cfg = loadConfig_();
   var st = openState_(cfg);
@@ -570,29 +570,18 @@ function apiApply_(p) {
   for (var x = 0; x < rawMembers.length; x++) members.push(String(rawMembers[x] === null || rawMembers[x] === undefined ? '' : rawMembers[x]).trim());
 
   var bookings = readBookings_();
-  expireStale_(bookings, nowMs);
-
-  /* 좌석 상태: 확정 · 예약대기중(다른 팀이 홀드 중)이면 새로 신청할 수 없다 */
   var i, b;
+
+  /* 확정된 좌석에는 새로 신청할 수 없다 */
   for (i = 0; i < bookings.length; i++) {
     b = bookings[i];
-    if (b.seatId !== seatId) continue;
-    if (b.status === 'confirmed') return err_('SEAT_TAKEN', '이미 확정된 좌석입니다. 다른 좌석을 선택해 주세요.');
-    if (b.status === 'pending') {
-      var remain = Math.max(0, ts_(b.expiresAt) - nowMs);
-      return err_('SEAT_HELD', '예약대기중입니다. 남은 시간: ' + fmtRemain_(remain), { remainingMs: remain });
-    }
+    if (b.seatId === seatId && b.status === 'confirmed') return err_('SEAT_TAKEN', MSG_SEAT_TAKEN);
   }
 
-  /* 한 사람은 한 번에 한 팀에만: 예약대기중이거나 확정된 신청이 있으면 새 신청·초대 불가 */
-  var busyIds = {};
-  for (i = 0; i < bookings.length; i++) {
-    b = bookings[i];
-    if (b.status !== 'pending' && b.status !== 'confirmed') continue;
-    for (var m0 = 0; m0 < b.members.length; m0++) busyIds[b.members[m0]] = b.status;
-  }
-  if (busyIds[me.studentId] === 'confirmed') return err_('ALREADY_CONFIRMED', '이미 확정된 좌석이 있습니다. 한 사람은 좌석 1개만 확정할 수 있습니다.');
-  if (busyIds[me.studentId] === 'pending') return err_('ALREADY_ACTIVE', '이미 다른 좌석을 예약대기중입니다. 시간이 지나 풀리거나 신청을 취소한 뒤 다시 신청해 주세요.');
+  /* 한 사람 한 팀(동의한 멤버 기준): 신청자 본인이 이미 다른 팀에 동의해 진행 중·확정이면 거절 */
+  var busyIds = acceptedBusy_(bookings);
+  if (busyIds[me.studentId] === 'confirmed') return err_('ALREADY_CONFIRMED', '이미 확정된 좌석이 있습니다. 한 사람은 한 팀에만 동의할 수 있습니다.');
+  if (busyIds[me.studentId] === 'pending') return err_('ALREADY_ACTIVE', '이미 다른 좌석 신청에 동의해 진행 중입니다. 그 신청이 확정되거나 취소·종료된 뒤에 다시 신청할 수 있어요.');
 
   if (members.length !== seat.cap - 1) return err_('BAD_MEMBERS', '이 좌석은 본인을 빼고 ' + (seat.cap - 1) + '명의 친구 학번을 입력해야 합니다.');
   var seen = {};
@@ -604,21 +593,20 @@ function apiApply_(p) {
     seen[id] = true;
     if (!codes.map[id] || !codes.map[id].code) return err_('UNKNOWN_MEMBER', '학번 ' + id + '을(를) 찾을 수 없습니다. 학번을 다시 확인해 주세요.');
   }
+  /* 아직 동의하지 않은 초대(pending)는 무시하고, 이미 다른 팀에 동의(accept)한 친구만 막는다 */
   var busyFriends = members.filter(function (id) { return !!busyIds[id]; });
-  if (busyFriends.length) return err_('MEMBER_BUSY', '이미 다른 좌석에 예약대기중이거나 확정된 친구가 있습니다: ' + busyFriends.join(', ') + '. 그 친구를 빼고 다시 신청해 주세요.');
+  if (busyFriends.length) return err_('MEMBER_BUSY', '이미 다른 좌석 신청에 동의한 친구가 있습니다: ' + busyFriends.join(', ') + '. 그 친구를 빼고 다시 신청해 주세요.');
 
-  var holdMin = holdMinutes_(cfg);
   var now = new Date(nowMs).toISOString();
-  var expiresAt = new Date(nowMs + holdMin * 60 * 1000).toISOString();
   var team = [me.studentId].concat(members);
   var consents = {};
   team.forEach(function (id, idx) { consents[id] = idx === 0 ? 'accept' : 'pending'; });
   var booking = {
     row: 0, bookingId: newBookingId_(), seatId: seatId, cap: seat.cap, leaderId: me.studentId,
-    members: team, consents: consents, status: 'pending', createdAt: now, updatedAt: now, expiresAt: expiresAt
+    members: team, consents: consents, status: 'pending', createdAt: now, updatedAt: now, expiresAt: ''
   };
   appendBooking_(booking);
-  return { ok: true, booking: publicBooking_(booking, me.studentId), holdMinutes: holdMin, serverNow: now };
+  return { ok: true, booking: publicBooking_(booking, me.studentId), serverNow: now };
 }
 
 function apiRespond_(p) {
@@ -633,63 +621,89 @@ function apiRespond_(p) {
 
   var nowMs = Date.now();
   var bookings = readBookings_();
-  expireStale_(bookings, nowMs);
-  var target = null, i;
+  var target = null, i, b;
   for (i = 0; i < bookings.length; i++) if (bookings[i].bookingId === String(p.bookingId || '')) { target = bookings[i]; break; }
   if (!target) return err_('NO_BOOKING', '신청을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
   if (target.members.indexOf(me.studentId) < 0) return err_('NOT_MEMBER', '이 신청의 멤버가 아닙니다.');
   if (target.leaderId === me.studentId) return err_('LEADER_AUTO', '신청자는 자동으로 동의한 상태입니다.');
   if (target.status !== 'pending') {
-    var msg = target.status === 'confirmed' ? '이미 확정된 신청입니다.'
-      : (target.status === 'expired' ? '동의 시간이 지나 자동으로 취소된 신청입니다.' : '이미 취소된 신청입니다.');
-    return err_('BOOKING_CLOSED', msg, { status: target.status });
+    var extra = { status: target.status };
+    if (target.status === 'lost') {
+      if (decision === 'accept') { extra.booking = publicBooking_(target, me.studentId); return err_('SEAT_TAKEN', MSG_LOST, extra); }
+      return err_('BOOKING_CLOSED', '다른 팀이 먼저 확정해 종료된 신청입니다.', extra);
+    }
+    return err_('BOOKING_CLOSED', bookingEndedMessage_(target.status), extra);
   }
-  if (target.consents[me.studentId] !== 'pending') return err_('ALREADY_RESPONDED', '이미 응답한 초대입니다.');
+  if (target.consents[me.studentId] !== 'pending') return err_('ALREADY_RESPONDED', '이미 응답한 초대입니다. 동의는 되돌릴 수 없습니다.');
 
   var now = new Date(nowMs).toISOString();
 
-  /* 거절 → 즉시 취소하고 좌석을 푼다 */
+  /* 거절 → 팀 신청 전체를 취소한다 (아직 동의하지 않은 초대라서 동의 규칙에는 걸리지 않는다) */
   if (decision === 'decline') {
     target.consents[me.studentId] = 'decline';
     target.status = 'cancelled';
     target.updatedAt = now;
-    target.expiresAt = '';
     saveBooking_(target);
-    return { ok: true, declined: true, confirmed: false, booking: publicBooking_(target, me.studentId), message: '초대를 거절했습니다. 좌석이 바로 풀려 다른 팀이 신청할 수 있습니다.' };
+    return { ok: true, declined: true, confirmed: false, booking: publicBooking_(target, me.studentId), message: '초대를 거절해 팀 신청이 취소됐어요. 다른 팀이 그 좌석에 다시 신청할 수 있습니다.' };
   }
 
-  /* 동의 → 홀드 시간 전에라도 전원 동의하면 즉시 확정 */
+  /* 동의(accept) — 한 사람 한 팀: 이미 다른 팀에 동의해 진행 중·확정이면 거절 */
+  var busyIds = acceptedBusy_(bookings);
+  if (busyIds[me.studentId] === 'confirmed') return err_('ALREADY_CONFIRMED', '이미 다른 좌석이 확정되어 있어 동의할 수 없습니다. 한 사람은 한 팀에만 동의할 수 있습니다.');
+  if (busyIds[me.studentId] === 'pending') return err_('ALREADY_ACTIVE', '이미 다른 좌석 신청에 동의해 진행 중입니다. 그 신청이 확정되거나 취소·종료된 뒤에 다시 동의할 수 있어요.');
+
   target.consents[me.studentId] = 'accept';
   target.updatedAt = now;
+
   if (allAccepted_(target)) {
+    /* 같은 좌석에 이미 확정한 팀이 있으면 이 팀은 확정되지 않고 종료(lost) */
+    var already = null;
+    for (i = 0; i < bookings.length; i++) {
+      if (bookings[i] === target) continue;
+      if (bookings[i].seatId === target.seatId && bookings[i].status === 'confirmed') { already = bookings[i]; break; }
+    }
+    if (already) {
+      target.status = 'lost';
+      saveBooking_(target);
+      return err_('SEAT_TAKEN', MSG_LOST, { status: 'lost', booking: publicBooking_(target, me.studentId) });
+    }
+    /* 전원 동의 완료 — 이 순간이 동의 완료 시각(선착순). LockService 잠금 안이므로 두 팀이 함께 확정되지 않는다 */
     target.status = 'confirmed';
-    target.expiresAt = '';
+    target.updatedAt = now;
     saveBooking_(target);
-    return { ok: true, confirmed: true, booking: publicBooking_(target, me.studentId), message: '모든 친구가 동의했습니다! 좌석이 확정되었습니다.' };
+    /* 같은 좌석에 도전하던 다른 팀들은 더 이상 확정될 수 없으므로 lost 로 닫고, 동의했던 멤버들을 자유롭게 한다 */
+    for (i = 0; i < bookings.length; i++) {
+      b = bookings[i];
+      if (b === target) continue;
+      if (b.seatId === target.seatId && b.status === 'pending') {
+        b.status = 'lost';
+        b.updatedAt = now;
+        if (b.row) saveBooking_(b);
+      }
+    }
+    return { ok: true, confirmed: true, booking: publicBooking_(target, me.studentId), message: MSG_CONFIRMED };
   }
   saveBooking_(target);
   return { ok: true, confirmed: false, booking: publicBooking_(target, me.studentId), message: '동의했습니다. 다른 친구의 동의를 기다리는 중입니다.' };
 }
 
+/* 신청 취소 — 팀을 만든 신청자만, pending 상태일 때만. 동의한 팀원은 취소·번복할 수 없다. */
 function apiCancel_(p) {
   var codes = loadCodes_();
   var me = verifyStudent_(codes, p.studentId, p.code);
   if (!me) return err_('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 로그인해 주세요.');
   var nowMs = Date.now();
   var bookings = readBookings_();
-  expireStale_(bookings, nowMs);
   var target = null;
   for (var i = 0; i < bookings.length; i++) if (bookings[i].bookingId === String(p.bookingId || '')) { target = bookings[i]; break; }
   if (!target) return err_('NO_BOOKING', '신청을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
-  if (target.leaderId !== me.studentId) return err_('NOT_LEADER', '신청자만 취소할 수 있습니다.');
-  if (target.status === 'confirmed') return err_('ALREADY_CONFIRMED', '확정된 좌석은 신청 취소할 수 없습니다. 선생님께 문의해 주세요.');
-  if (target.status !== 'pending') return err_('BOOKING_CLOSED', '이미 종료된 신청입니다.');
+  if (target.leaderId !== me.studentId) return err_('NOT_LEADER', '신청 취소는 팀을 만든 신청자만 할 수 있습니다.');
+  if (target.status === 'confirmed') return err_('ALREADY_CONFIRMED', '확정된 좌석은 취소할 수 없습니다. 선생님께 문의해 주세요.');
+  if (target.status !== 'pending') return err_('BOOKING_CLOSED', '이미 종료된 신청입니다.', { status: target.status });
   target.status = 'cancelled';
   target.updatedAt = new Date(nowMs).toISOString();
-  target.updatedAt = new Date(nowMs).toISOString();
-  target.expiresAt = '';
   saveBooking_(target);
-  return { ok: true, booking: publicBooking_(target, me.studentId) };
+  return { ok: true, booking: publicBooking_(target, me.studentId), message: '신청을 취소했어요. 팀원들은 다른 좌석에 다시 신청할 수 있습니다.' };
 }
 
 /* ── 관리자 계정(admins 시트) ─────────────────────────────── */
@@ -791,12 +805,11 @@ function apiAdminDashboard_(p) {
   var st = openState_(cfg);
   var codes = loadCodes_();
   var allBookings = readBookings_();
-  expireStale_(allBookings, Date.now());
   var bookings = allBookings.map(function (b) {
     return {
       bookingId: b.bookingId, seatId: b.seatId, cap: b.cap, leaderId: b.leaderId,
       members: b.members, consents: b.consents, status: b.status, createdAt: b.createdAt, updatedAt: b.updatedAt,
-      expiresAt: b.expiresAt || ''
+      confirmedAt: b.status === 'confirmed' ? b.updatedAt : ''
     };
   });
   bookings.sort(function (a, b) { return ts_(b.updatedAt) - ts_(a.updatedAt); });
@@ -930,13 +943,7 @@ function apiAdminUpdateConfig_(p) {
     patch.blockedSeats.forEach(function (s) { var id = String(s || '').trim().toUpperCase(); if (SEAT_MAP[id]) set[id] = true; });
     cfg.blockedSeats = Object.keys(set).sort().join(',');
   }
-  if (Object.prototype.hasOwnProperty.call(patch, 'holdMinutes')) {
-    var hm = Number(patch.holdMinutes);
-    if (!isFinite(hm) || hm !== Math.round(hm) || hm < HOLD_MIN_LIMIT || hm > HOLD_MAX_LIMIT) {
-      return err_('BAD_HOLD', '예약대기(홀드) 시간은 ' + HOLD_MIN_LIMIT + '~' + HOLD_MAX_LIMIT + '분 사이 정수로 정해 주세요.');
-    }
-    cfg.holdMinutes = String(hm);
-  }
+  /* holdMinutes 는 없어진 설정이다. 요청에 들어 있어도 무시하고 시트의 기존 행도 건드리지 않는다. */
   saveConfig_(cfg);
   return { ok: true, config: publicConfig_(cfg), open: openState_(cfg) };
 }
@@ -952,7 +959,6 @@ function apiAdminCancelBooking_(p) {
   if (target.status === 'cancelled') return { ok: true, already: true };
   target.status = 'cancelled';
   target.updatedAt = nowIso_();
-  target.expiresAt = '';
   saveBooking_(target);
   return { ok: true, bookingId: bookingId, seatId: target.seatId };
 }
@@ -964,10 +970,9 @@ function apiAdminResetSeat_(p) {
   if (!SEAT_MAP[seatId]) return err_('NO_SEAT', '없는 좌석입니다: ' + seatId);
   var now = nowIso_(), cleared = 0;
   var bookings = readBookings_();
-  expireStale_(bookings, Date.now());
   bookings.forEach(function (b) {
     if (b.seatId !== seatId) return;
-    if (b.status === 'pending' || b.status === 'confirmed') { b.status = 'cancelled'; b.updatedAt = now; b.expiresAt = ''; saveBooking_(b); cleared++; }
+    if (b.status === 'pending' || b.status === 'confirmed') { b.status = 'cancelled'; b.updatedAt = now; saveBooking_(b); cleared++; }
   });
   return { ok: true, seatId: seatId, cleared: cleared };
 }
@@ -981,7 +986,6 @@ function apiAdminBlockSeat_(p) {
   var cfg = loadConfig_();
   var set = blockedSet_(cfg);
   var bookings = readBookings_();
-  expireStale_(bookings, Date.now());
   if (want) {
     for (var i = 0; i < bookings.length; i++) {
       if (bookings[i].seatId === seatId && bookings[i].status === 'confirmed') {
@@ -991,7 +995,7 @@ function apiAdminBlockSeat_(p) {
     set[seatId] = true;
     var now = nowIso_();
     bookings.forEach(function (b) {
-      if (b.seatId === seatId && b.status === 'pending') { b.status = 'cancelled'; b.updatedAt = now; b.expiresAt = ''; saveBooking_(b); }
+      if (b.seatId === seatId && b.status === 'pending') { b.status = 'cancelled'; b.updatedAt = now; saveBooking_(b); }
     });
   } else {
     delete set[seatId];
@@ -1118,7 +1122,6 @@ function setupSheets() {
     '- admins: ' + loadAdmins_().length + '개 관리자 계정 있음',
     '- 예매 상태: ' + (String(loadConfig_().isOpen) === 'true' ? '열림' : '닫힘(오픈 전)')
   ];
-  lines.push('- 예약대기(홀드) 시간: ' + holdMinutes_(loadConfig_()) + '분');
   if (!loadAdmins_().length) lines.push('※ admins 시트에 관리자 계정 난수표를 붙여넣어 주세요(README 3단계).');
   var msg = lines.join('\n');
   Logger.log(msg);

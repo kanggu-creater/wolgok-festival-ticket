@@ -5,4 +5,5 @@ downloads/
 *난수표*
 test/shots/
 test/.backend_harness.html
+test/.e2e_demo.html
 shots/

@@ -155,8 +155,7 @@ textarea.input{resize:vertical;line-height:1.5}
 .legend .sw{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.08);display:inline-block}
 .sw.c2{background:var(--s2)} .sw.c3{background:var(--s3)} .sw.c4{background:var(--s4)} .sw.c6{background:var(--s6)}
 .sw.sel{background:var(--green)} .sw.dead{background:var(--dead)}
-.sw.hold{background:#F7E7B5;border:1.5px solid #D9A93E}
-.lg-cd{font-family:var(--mono);font-weight:800;color:#996415;font-size:11px}
+.sw.chal{background:#F7E7B5;border:1.5px solid #D9A93E}
 .legend .dotg{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
 .stage-wrap{position:relative;height:60px;margin:0 2px 14px;overflow:hidden}
 .stage-arc{position:absolute;left:-4%;right:-4%;top:8px;height:170px;border-radius:50% 50% 0 0 / 100% 100% 0 0;border-top:2px solid #2B6F62;background:linear-gradient(180deg,#EEF3EB 0%, #F8FAF4 40%, var(--paper) 72%)}
@@ -187,11 +186,10 @@ textarea.input{resize:vertical;line-height:1.5}
 .seat.is-dead .cap{font-weight:700;opacity:.65}
 .seat.is-dead .sid{color:#8D968F;font-weight:800;font-size:11.5px}
 .seat.is-dead:hover{box-shadow:none}
-.seat.is-pending{box-shadow:inset 0 0 0 1.5px #D9A93E}
-.seat.is-pending:hover{box-shadow:inset 0 0 0 1.5px #D9A93E, 0 0 0 2px rgba(217,169,62,.35)}
-.seat.is-pending .sid{color:#3F514B}
-.seat.is-pending .wait{color:#996415}
-.seat.is-pending .dot{background:#D9A93E}
+.seat.has-rivals{box-shadow:inset 0 0 0 1.5px #D9A93E}
+.seat.has-rivals:hover{box-shadow:inset 0 0 0 1.5px #D9A93E, 0 0 0 2px rgba(217,169,62,.35)}
+.seat.has-rivals .sid{color:#3F514B}
+.seat .wait.rivals{color:#996415}
 .seat.is-selected{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 4px 14px rgba(15,92,77,.32)}
 .seat.is-selected .sid,.seat.is-selected .wait,.seat.is-selected .state-txt{color:rgba(255,255,255,.93)}
 .seat.is-selected .dot{display:none}
@@ -276,13 +274,6 @@ textarea.input{resize:vertical;line-height:1.5}
 .ended-card{border:1px dashed #CED6CE;background:#FAFBF7;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:13.5px;color:#55625D;line-height:1.55}
 .ended-card .ended-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .status-note{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.55}
-.hold-box{display:flex;align-items:center;gap:14px;background:#FEF7E3;border:1.5px solid #E7C877;border-radius:14px;padding:12px 16px;margin:12px 0}
-.hold-timer{font-family:var(--mono);font-size:30px;font-weight:800;letter-spacing:.04em;color:#7a5a12;line-height:1;flex:0 0 auto}
-.hold-box .hold-t{font-size:12px;font-weight:800;color:#996415;letter-spacing:.03em}
-.hold-box .hold-n{font-size:12.5px;color:#6B5A2B;line-height:1.5;font-weight:600}
-.invite-hold{display:flex;align-items:center;gap:8px;background:#FEF7E3;border:1px solid #E7C877;border-radius:10px;padding:7px 12px;margin:0 0 12px;font-size:12.5px;font-weight:700;color:#6B4E0B;flex-wrap:wrap}
-.invite-hold .hold-timer{font-size:20px;color:#7a5a12}
-.pend-timer{font-family:var(--mono);font-weight:800;color:#996415}
 .empty-card{text-align:center;padding:34px 20px}
 .empty-card .em{font-size:34px;margin-bottom:8px}
 .auto-note{font-size:11.5px;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:5px}
@@ -484,6 +475,7 @@ tbody tr:hover{background:#FAFBF6}
         </div>
         <div class="avail-count" id="availCount"></div>
       </div>
+      <div class="infobox" id="seatRules" style="margin:0 0 10px;font-size:12.5px">전원 동의를 먼저 마친 팀이 확정됩니다(서버 도착 순). 자리를 미리 잡아 두는 대기 시간은 없습니다. · 한 사람은 한 팀에만 동의할 수 있습니다. · 신청 취소는 팀을 만든 사람만 할 수 있고, 동의한 팀원은 동의를 되돌릴 수 없습니다.</div>
       <div class="legend" aria-hidden="true">
         <span class="lg"><span class="sw c2"></span>2인석</span>
         <span class="lg"><span class="sw c3"></span>3인석</span>
@@ -491,7 +483,7 @@ tbody tr:hover{background:#FAFBF6}
         <span class="lg"><span class="sw c6"></span>6인석</span>
         <span class="lg"><span class="sw sel"></span>내 선택</span>
         <span class="lg"><span class="sw dead"></span>확정 (마감)</span>
-        <span class="lg"><span class="sw hold"></span>예약대기중 <span class="lg-cd">02:45</span></span>
+        <span class="lg"><span class="sw chal"></span>도전 중 (N팀)</span>
         <span class="lg"><span class="dotg"></span>신청 가능</span>
       </div>
       <div class="stage-wrap" aria-hidden="true">
@@ -551,13 +543,13 @@ tbody tr:hover{background:#FAFBF6}
         <div class="cf-item"><span class="cf-k">초대할 친구</span><div class="cf-v cf-friends" id="cfFriends"></div></div>
       </div>
       <div class="warnbox" id="cfWarn" hidden></div>
-      <div class="infobox" id="cfRule">모든 친구가 동의하면 최종 확정됩니다. 신청하면 좌석이 잠시 '예약대기중'으로 잠기고, 그 시간 안에 친구 전원이 동의하면 즉시 확정됩니다.</div>
+      <div class="infobox" id="cfRule">전원 동의를 먼저 마친 팀이 확정됩니다(서버 도착 순). 자리를 미리 잡아 두는 대기 시간은 없습니다.<br>한 사람은 한 팀에만 동의할 수 있습니다.<br>신청 취소는 팀을 만든 사람만 할 수 있고, 동의한 팀원은 동의를 되돌릴 수 없습니다.</div>
       <div class="err" id="cfErr" hidden></div>
       <div class="panel-actions">
         <button type="button" class="btn ghost" id="cfBackBtn">← 친구 다시 고르기</button>
         <button type="button" class="btn primary" id="cfSubmitBtn">신청하기</button>
       </div>
-      <p class="footnote">신청한 뒤에는 친구들이 각자 로그인해서 초대를 동의해야 합니다. 확정 전에는 언제든 취소할 수 있어요.</p>
+      <p class="footnote">신청한 뒤에는 친구들이 각자 로그인해서 초대를 동의해야 합니다. 전원 동의를 먼저 마친 팀이 확정됩니다. 확정 전에는 팀을 만든 사람만 취소할 수 있어요.</p>
     </div>
   </section>
 
@@ -663,13 +655,13 @@ tbody tr:hover{background:#FAFBF6}
         <div class="t-row">
           <div>
             <h2>좌석별 신청 현황</h2>
-            <p class="muted">확정된 팀은 초록색으로 표시됩니다. 좌석 여유를 두고 [강제 마감]·[확정 취소]·[신청 삭제]를 할 수 있습니다.</p>
+            <p class="muted">확정된 팀은 초록색, 동의를 기다리는 도전 팀이 있는 좌석은 노란 테두리로 표시됩니다. 좌석 여유를 두고 [강제 마감]·[확정 취소]·[신청 삭제]를 할 수 있습니다.</p>
           </div>
           <div class="t-actions">
             <select id="tSeatFilter" class="input" style="width:auto;padding:6px 8px;font-size:13px">
               <option value="all">전체 60석</option>
               <option value="confirmed">확정 좌석</option>
-              <option value="pending">예약대기중</option>
+              <option value="pending">도전 중 (동의 대기)</option>
               <option value="empty">빈 좌석</option>
               <option value="blocked">강제 마감</option>
             </select>
@@ -700,14 +692,6 @@ tbody tr:hover{background:#FAFBF6}
           <div class="cfg-row col">
             <label class="lbl" for="cfgNotice">안내 문구 <span class="muted" style="font-weight:500;font-size:12px">(학생 화면 상단에 표시 · 비워도 됨)</span></label>
             <input class="input" id="cfgNotice" maxlength="200" placeholder="예: 12월 30일(수) 09:00에 예매가 열립니다. 예매 전에 고유코드를 미리 확인해 두세요.">
-          </div>
-          <div class="cfg-row col">
-            <label class="lbl" for="cfgHold">좌석 예약대기(홀드) 시간 <span class="muted" style="font-weight:500;font-size:12px">(1~30분 · 기본 3분)</span></label>
-            <div class="t-actions">
-              <input class="input" id="cfgHold" type="number" min="1" max="30" step="1" style="width:96px;text-align:center;font-weight:800">
-              <span class="muted" style="font-size:13px;font-weight:700">분 동안 예약대기중으로 잠김</span>
-            </div>
-            <p class="muted" style="font-size:12.5px;margin:0">학생이 [신청하기]를 누른 순간부터 이 시간 동안 좌석이 <b>예약대기중</b>으로 잠기고 다른 팀은 신청할 수 없습니다. 그 안에 친구 전원이 동의하면 즉시 <b>확정</b>, 한 명이라도 거절하거나 시간이 지나면 자동으로 풀립니다.</p>
           </div>
           <div class="cfg-two">
             <label for="cfgOpenAt">자동 오픈 시각 (선택)
@@ -1006,9 +990,9 @@ function demoNewBookingId(st) {
 }
 function demoSeed() {
   const st = {
-    v: 2, seq: 0, codes: {},
+    v: 3, seq: 0, codes: {},
     bookings: [],
-    config: { isOpen: false, openAt: '', closeAt: '', notice: '', blockedSeats: [], holdMinutes: 3 },
+    config: { isOpen: false, openAt: '', closeAt: '', notice: '', blockedSeats: [] },
     admins: [
       { adminId: DEMO_ADMIN_MASTER.adminId, password: DEMO_ADMIN_MASTER.password, role: 'master', label: '데모 총괄 관리자', active: true, updatedAt: '2026-12-24T00:00:00.000Z' },
       { adminId: DEMO_ADMIN_STAFF.adminId, password: DEMO_ADMIN_STAFF.password, role: 'staff', label: '데모 조회 담당', active: true, updatedAt: '2026-12-24T00:00:00.000Z' }
@@ -1040,7 +1024,7 @@ function demoLoad() {
     const raw = localStorage.getItem(DEMO_KEY);
     if (raw) {
       const st = JSON.parse(raw);
-      if (st && st.codes && st.config && st.bookings) { demoState = st; return st; }
+      if (st && st.v === 3 && st.codes && st.config && st.bookings) { demoState = st; return st; }
     }
   } catch (e) {}
   demoState = demoSeed();
@@ -1074,34 +1058,39 @@ function demoPublicBooking(b, viewerId) {
   return {
     bookingId: b.bookingId, seatId: b.seatId, cap: b.cap, leaderId: b.leaderId,
     members: b.members.slice(), consents: clone(b.consents), status: b.status,
-    createdAt: b.createdAt, updatedAt: b.updatedAt, expiresAt: b.expiresAt || '',
+    createdAt: b.createdAt, updatedAt: b.updatedAt,
+    confirmedAt: b.status === 'confirmed' ? b.updatedAt : '',
     isLeader: b.leaderId === viewerId, myConsent: b.consents[viewerId] || ''
   };
 }
-function demoHoldMinutes(cfg) {
-  const n = Number(cfg && cfg.holdMinutes);
-  if (!isFinite(n) || n < 1 || n > 30) return 3;
-  return Math.round(n);
-}
-function demoFmtRemain(ms) {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return Math.floor(s / 60) + ':' + pad2(s % 60);
-}
-/* 예약대기(pending) 중 expiresAt 이 지난 것을 expired 로 정리 — 서버의 잠금(LockService) 안 처리와 같은 규칙 */
-function demoExpireStale(st, nowMs) {
-  const now = nowMs || Date.now();
-  let changed = 0;
+/* 활성 팀(pending | confirmed)에서 동의(accept)한 멤버만 '붙잡힌 학생' — 아직 동의하지 않은 초대(pending)는 잠그지 않는다 */
+function demoAcceptedBusy(st) {
+  const busy = {};
   st.bookings.forEach((b) => {
-    if (b.status !== 'pending') return;
-    const exp = b.expiresAt ? Date.parse(b.expiresAt) : 0;
-    if (exp && now >= exp) { b.status = 'expired'; b.updatedAt = new Date(now).toISOString(); b.expiresAt = ''; changed += 1; }
+    if (b.status !== 'pending' && b.status !== 'confirmed') return;
+    b.members.forEach((id) => {
+      if (b.consents[id] !== 'accept') return;
+      if (busy[id] === 'confirmed') return;
+      busy[id] = b.status;
+    });
   });
-  return changed;
+  return busy;
+}
+const DEMO_MSG_SEAT_TAKEN = '이미 확정된 좌석입니다. 다른 좌석을 선택해 주세요.';
+const DEMO_MSG_LOST = '다른 팀이 먼저 확정했어요. 다른 좌석에 다시 신청해 주세요.';
+const DEMO_MSG_CONFIRMED = '모든 친구가 동의했습니다! 좌석이 확정됐어요.';
+function demoBookingEndedMsg(status) {
+  if (status === 'confirmed') return '이미 확정된 신청입니다.';
+  if (status === 'lost') return DEMO_MSG_LOST;
+  if (status === 'expired') return '종료된 신청입니다.';
+  return '이미 취소된 신청입니다.';
 }
 function demoPublicConfig(cfg) {
-  return { isOpen: cfg.isOpen === true, openAt: cfg.openAt || '', closeAt: cfg.closeAt || '', notice: cfg.notice || '', blockedSeats: (cfg.blockedSeats || []).slice(), holdMinutes: demoHoldMinutes(cfg) };
+  return { isOpen: cfg.isOpen === true, openAt: cfg.openAt || '', closeAt: cfg.closeAt || '', notice: cfg.notice || '', blockedSeats: (cfg.blockedSeats || []).slice() };
 }
-function demoErr(code, message) { return { ok: false, code: code, message: message }; }
+function demoErr(code, message, extra) {
+  return Object.assign({ ok: false, code: code, message: message }, extra || {});
+}
 function demoVerify(st, studentId, code) {
   const id = String(studentId || '').trim();
   const cd = String(code || '').trim().toUpperCase();
@@ -1110,29 +1099,31 @@ function demoVerify(st, studentId, code) {
   return { id: id, info: studentParts(id) };
 }
 
+/* 공개 현황: seats [{ seatId, state: 'confirmed' | 'blocked' | 'open', challengers }] — 좌석을 잠그지 않는다 */
 function demoApiStatus() {
   const st = demoLoad();
   const os = openStateOf(st.config);
   const now = Date.now();
-  if (demoExpireStale(st, now)) demoSave();
   const blocked = new Set(st.config.blockedSeats || []);
   const agg = {};
-  SEATS.forEach((s) => { agg[s.id] = { seatId: s.id, state: '', expiresAt: '' }; });
+  SEATS.forEach((s) => { agg[s.id] = { seatId: s.id, state: '', challengers: 0 }; });
   st.bookings.forEach((b) => {
     const a = agg[b.seatId]; if (!a) return;
-    if (b.status === 'confirmed') { a.state = 'confirmed'; a.expiresAt = ''; }
-    else if (b.status === 'pending' && !a.state) { a.state = 'pending'; a.expiresAt = b.expiresAt || ''; }
+    if (b.status === 'confirmed') a.state = 'confirmed';
+    else if (b.status === 'pending' && a.state !== 'confirmed') a.challengers += 1;
   });
-  blocked.forEach((id) => { if (agg[id] && agg[id].state !== 'confirmed') { agg[id].state = 'blocked'; agg[id].expiresAt = ''; } });
-  const seats = Object.keys(agg).map((k) => agg[k]).filter((s) => s.state);
-  return { ok: true, isOpen: os.isOpen, reason: os.reason, openAt: os.openAt, closeAt: os.closeAt, notice: os.notice, holdMinutes: demoHoldMinutes(st.config), serverNow: new Date(now).toISOString(), seats: seats };
+  blocked.forEach((id) => { if (agg[id] && agg[id].state !== 'confirmed') { agg[id].state = 'blocked'; agg[id].challengers = 0; } });
+  const seats = Object.keys(agg).filter((k) => agg[k].state || agg[k].challengers).map((k) => {
+    const a = agg[k];
+    return { seatId: a.seatId, state: a.state || 'open', challengers: a.state ? 0 : a.challengers };
+  });
+  return { ok: true, isOpen: os.isOpen, reason: os.reason, openAt: os.openAt, closeAt: os.closeAt, notice: os.notice, serverNow: new Date(now).toISOString(), seats: seats };
 }
 function demoApiLogin(p) {
   const st = demoLoad();
   const me = demoVerify(st, p.studentId, p.code);
   if (!me) return demoErr('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 확인해 주세요.');
   const now = Date.now();
-  if (demoExpireStale(st, now)) demoSave();
   const active = []; let lastEnded = null;
   st.bookings.forEach((b) => {
     if (b.members.indexOf(me.id) < 0) return;
@@ -1143,7 +1134,7 @@ function demoApiLogin(p) {
     if (a.status !== b.status) return a.status === 'confirmed' ? -1 : 1;
     return Date.parse(b.createdAt) - Date.parse(a.createdAt);
   });
-  return { ok: true, studentId: me.id, grade: me.info.grade, cls: me.info.cls, num: me.info.num, active: active, lastEnded: lastEnded, holdMinutes: demoHoldMinutes(st.config), open: openStateOf(st.config), serverNow: new Date(now).toISOString() };
+  return { ok: true, studentId: me.id, grade: me.info.grade, cls: me.info.cls, num: me.info.num, active: active, lastEnded: lastEnded, open: openStateOf(st.config), serverNow: new Date(now).toISOString() };
 }
 function demoApiApply(p) {
   const st = demoLoad();
@@ -1152,27 +1143,19 @@ function demoApiApply(p) {
   const me = demoVerify(st, p.studentId, p.code);
   if (!me) return demoErr('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 로그인해 주세요.');
   const nowMs = Date.now();
-  if (demoExpireStale(st, nowMs)) demoSave();
   const seatId = String(p.seatId || '').trim().toUpperCase();
   const seat = SEAT_BY_ID[seatId];
   if (!seat) return demoErr('NO_SEAT', '없는 좌석입니다.');
   if ((st.config.blockedSeats || []).indexOf(seatId) >= 0) return demoErr('SEAT_BLOCKED', '선생님이 마감한 좌석입니다. 다른 좌석을 선택해 주세요.');
   const members = Array.isArray(p.members) ? p.members.map((x) => String(x || '').trim()) : [];
   const B = st.bookings;
+  /* 확정된 좌석에는 새로 신청할 수 없다 — 도전 중(pending)인 좌석에는 누구나 계속 도전할 수 있다 */
   for (const b of B) {
-    if (b.seatId !== seatId) continue;
-    if (b.status === 'confirmed') return demoErr('SEAT_TAKEN', '이미 확정된 좌석입니다. 다른 좌석을 선택해 주세요.');
-    if (b.status === 'pending') {
-      const remain = Math.max(0, Date.parse(b.expiresAt) - nowMs);
-      const e = demoErr('SEAT_HELD', '예약대기중입니다. 남은 시간: ' + demoFmtRemain(remain));
-      e.remainingMs = remain;
-      return e;
-    }
+    if (b.seatId === seatId && b.status === 'confirmed') return demoErr('SEAT_TAKEN', DEMO_MSG_SEAT_TAKEN);
   }
-  const busyIds = {};
-  B.forEach((b) => { if (b.status === 'pending' || b.status === 'confirmed') b.members.forEach((id) => { busyIds[id] = b.status; }); });
-  if (busyIds[me.id] === 'confirmed') return demoErr('ALREADY_CONFIRMED', '이미 확정된 좌석이 있습니다. 한 사람은 좌석 1개만 확정할 수 있습니다.');
-  if (busyIds[me.id] === 'pending') return demoErr('ALREADY_ACTIVE', '이미 다른 좌석을 예약대기중입니다. 시간이 지나 풀리거나 신청을 취소한 뒤 다시 신청해 주세요.');
+  const busyIds = demoAcceptedBusy(st);
+  if (busyIds[me.id] === 'confirmed') return demoErr('ALREADY_CONFIRMED', '이미 확정된 좌석이 있습니다. 한 사람은 한 팀에만 동의할 수 있습니다.');
+  if (busyIds[me.id] === 'pending') return demoErr('ALREADY_ACTIVE', '이미 다른 좌석 신청에 동의해 진행 중입니다. 그 신청이 확정되거나 취소·종료된 뒤에 다시 신청할 수 있어요.');
   if (members.length !== seat.cap - 1) return demoErr('BAD_MEMBERS', '이 좌석은 본인을 빼고 ' + (seat.cap - 1) + '명의 친구 학번을 입력해야 합니다.');
   const seen = {};
   for (let i = 0; i < members.length; i++) {
@@ -1183,18 +1166,17 @@ function demoApiApply(p) {
     seen[id] = true;
     if (!st.codes[id] || !st.codes[id].code) return demoErr('UNKNOWN_MEMBER', '학번 ' + id + '을(를) 찾을 수 없습니다. 학번을 다시 확인해 주세요.');
   }
+  /* 아직 동의하지 않은 초대(pending)는 무시하고, 이미 다른 팀에 동의(accept)한 친구만 막는다 */
   const busyFriends = members.filter((id) => !!busyIds[id]);
-  if (busyFriends.length) return demoErr('MEMBER_BUSY', '이미 다른 좌석에 예약대기중이거나 확정된 친구가 있습니다: ' + busyFriends.join(', ') + '. 그 친구를 빼고 다시 신청해 주세요.');
-  const holdMin = demoHoldMinutes(st.config);
+  if (busyFriends.length) return demoErr('MEMBER_BUSY', '이미 다른 좌석 신청에 동의한 친구가 있습니다: ' + busyFriends.join(', ') + '. 그 친구를 빼고 다시 신청해 주세요.');
   const now = new Date(nowMs).toISOString();
-  const expiresAt = new Date(nowMs + holdMin * 60 * 1000).toISOString();
   const team = [me.id].concat(members);
   const consents = {};
   team.forEach((id, i) => { consents[id] = i === 0 ? 'accept' : 'pending'; });
-  const booking = { bookingId: demoNewBookingId(st), seatId: seatId, cap: seat.cap, leaderId: me.id, members: team, consents: consents, status: 'pending', createdAt: now, updatedAt: now, expiresAt: expiresAt };
+  const booking = { bookingId: demoNewBookingId(st), seatId: seatId, cap: seat.cap, leaderId: me.id, members: team, consents: consents, status: 'pending', createdAt: now, updatedAt: now, expiresAt: '' };
   st.bookings.push(booking);
   demoSave();
-  return { ok: true, booking: demoPublicBooking(booking, me.id), holdMinutes: holdMin, serverNow: now };
+  return { ok: true, booking: demoPublicBooking(booking, me.id), serverNow: now };
 }
 function demoApiRespond(p) {
   const st = demoLoad();
@@ -1205,54 +1187,65 @@ function demoApiRespond(p) {
   const decision = p.decision === 'accept' ? 'accept' : (p.decision === 'decline' ? 'decline' : '');
   if (!decision) return demoErr('BAD_REQUEST', 'decision 값이 올바르지 않습니다.');
   const nowMs = Date.now();
-  if (demoExpireStale(st, nowMs)) demoSave();
   const B = st.bookings;
   const target = B.find((b) => b.bookingId === String(p.bookingId || ''));
   if (!target) return demoErr('NO_BOOKING', '신청을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
   if (target.members.indexOf(me.id) < 0) return demoErr('NOT_MEMBER', '이 신청의 멤버가 아닙니다.');
   if (target.leaderId === me.id) return demoErr('LEADER_AUTO', '신청자는 자동으로 동의한 상태입니다.');
   if (target.status !== 'pending') {
-    const msg = target.status === 'confirmed' ? '이미 확정된 신청입니다.'
-      : (target.status === 'expired' ? '동의 시간이 지나 자동으로 취소된 신청입니다.' : '이미 취소된 신청입니다.');
-    return demoErr('BOOKING_CLOSED', msg);
+    const extra = { status: target.status };
+    if (target.status === 'lost') {
+      if (decision === 'accept') return demoErr('SEAT_TAKEN', DEMO_MSG_LOST, Object.assign(extra, { booking: demoPublicBooking(target, me.id) }));
+      return demoErr('BOOKING_CLOSED', '다른 팀이 먼저 확정해 종료된 신청입니다.', extra);
+    }
+    return demoErr('BOOKING_CLOSED', demoBookingEndedMsg(target.status), extra);
   }
-  if (target.consents[me.id] !== 'pending') return demoErr('ALREADY_RESPONDED', '이미 응답한 초대입니다.');
+  if (target.consents[me.id] !== 'pending') return demoErr('ALREADY_RESPONDED', '이미 응답한 초대입니다. 동의는 되돌릴 수 없습니다.');
   const now = new Date(nowMs).toISOString();
   if (decision === 'decline') {
     target.consents[me.id] = 'decline';
     target.status = 'cancelled';
     target.updatedAt = now;
-    target.expiresAt = '';
     demoSave();
-    return { ok: true, declined: true, confirmed: false, booking: demoPublicBooking(target, me.id), message: '초대를 거절했습니다. 좌석이 바로 풀려 다른 팀이 신청할 수 있습니다.' };
+    return { ok: true, declined: true, confirmed: false, booking: demoPublicBooking(target, me.id), message: '초대를 거절해 팀 신청이 취소됐어요. 다른 팀이 그 좌석에 다시 신청할 수 있습니다.' };
   }
+  const busyIds = demoAcceptedBusy(st);
+  if (busyIds[me.id] === 'confirmed') return demoErr('ALREADY_CONFIRMED', '이미 다른 좌석이 확정되어 있어 동의할 수 없습니다. 한 사람은 한 팀에만 동의할 수 있습니다.');
+  if (busyIds[me.id] === 'pending') return demoErr('ALREADY_ACTIVE', '이미 다른 좌석 신청에 동의해 진행 중입니다. 그 신청이 확정되거나 취소·종료된 뒤에 다시 동의할 수 있어요.');
   target.consents[me.id] = 'accept';
   target.updatedAt = now;
   if (demoAllAccepted(target)) {
+    const already = B.find((b) => b !== target && b.seatId === target.seatId && b.status === 'confirmed');
+    if (already) {
+      target.status = 'lost';
+      demoSave();
+      return demoErr('SEAT_TAKEN', DEMO_MSG_LOST, { status: 'lost', booking: demoPublicBooking(target, me.id) });
+    }
     target.status = 'confirmed';
-    target.expiresAt = '';
+    target.updatedAt = now;
+    /* 같은 좌석에 도전하던 다른 팀은 더 이상 확정될 수 없으므로 lost — 동의했던 멤버들은 자유로워진다 */
+    B.forEach((b) => { if (b !== target && b.seatId === target.seatId && b.status === 'pending') { b.status = 'lost'; b.updatedAt = now; } });
     demoSave();
-    return { ok: true, confirmed: true, booking: demoPublicBooking(target, me.id), message: '모든 친구가 동의했습니다! 좌석이 확정되었습니다.' };
+    return { ok: true, confirmed: true, booking: demoPublicBooking(target, me.id), message: DEMO_MSG_CONFIRMED };
   }
   demoSave();
   return { ok: true, confirmed: false, booking: demoPublicBooking(target, me.id), message: '동의했습니다. 다른 친구의 동의를 기다리는 중입니다.' };
 }
+/* 신청 취소 — 팀을 만든 신청자만, pending 상태일 때만 */
 function demoApiCancel(p) {
   const st = demoLoad();
   const me = demoVerify(st, p.studentId, p.code);
   if (!me) return demoErr('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 로그인해 주세요.');
   const nowMs = Date.now();
-  if (demoExpireStale(st, nowMs)) demoSave();
   const target = st.bookings.find((b) => b.bookingId === String(p.bookingId || ''));
   if (!target) return demoErr('NO_BOOKING', '신청을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
-  if (target.leaderId !== me.id) return demoErr('NOT_LEADER', '신청자만 취소할 수 있습니다.');
-  if (target.status === 'confirmed') return demoErr('ALREADY_CONFIRMED', '확정된 좌석은 신청 취소할 수 없습니다. 선생님께 문의해 주세요.');
-  if (target.status !== 'pending') return demoErr('BOOKING_CLOSED', '이미 종료된 신청입니다.');
+  if (target.leaderId !== me.id) return demoErr('NOT_LEADER', '신청 취소는 팀을 만든 신청자만 할 수 있습니다.');
+  if (target.status === 'confirmed') return demoErr('ALREADY_CONFIRMED', '확정된 좌석은 취소할 수 없습니다. 선생님께 문의해 주세요.');
+  if (target.status !== 'pending') return demoErr('BOOKING_CLOSED', '이미 종료된 신청입니다.', { status: target.status });
   target.status = 'cancelled';
   target.updatedAt = new Date(nowMs).toISOString();
-  target.expiresAt = '';
   demoSave();
-  return { ok: true, booking: demoPublicBooking(target, me.id) };
+  return { ok: true, booking: demoPublicBooking(target, me.id), message: '신청을 취소했어요. 팀원들은 다른 좌석에 다시 신청할 수 있습니다.' };
 }
 
 /* 데모 관리자 */
@@ -1286,13 +1279,17 @@ function demoDashboard(p) {
   const st = demoLoad();
   const auth = demoAuth(p, 'staff');
   if (auth.err) return auth.err;
-  if (demoExpireStale(st, Date.now())) demoSave();
   const os = openStateOf(st.config);
   const codes = EXPECTED_IDS.map((id) => {
     const c = st.codes[id];
     return { studentId: id, grade: Number(id[0]), cls: Number(id[1]), num: Number(id.slice(2)), code: c ? c.code : '', updatedAt: c ? c.updatedAt : '', note: c ? c.note : '' };
   });
-  const bookings = st.bookings.map((b) => clone(b)).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+  const bookings = st.bookings.map((b) => {
+    const c = clone(b);
+    delete c.expiresAt;
+    c.confirmedAt = c.status === 'confirmed' ? c.updatedAt : '';
+    return c;
+  }).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
   const res = { ok: true, admin: demoPublicAdmin(auth.admin), role: auth.admin.role, config: demoPublicConfig(st.config), open: os, codes: codes, expected: EXPECTED_IDS, bookings: bookings, serverNow: os.serverNow };
   if ((ROLE_LEVEL[auth.admin.role] || 0) >= ROLE_LEVEL.master) {
     res.admins = st.admins.map((a) => ({ adminId: a.adminId, role: a.role, label: a.label, active: a.active, updatedAt: a.updatedAt, hasPassword: !!a.password }));
@@ -1395,11 +1392,7 @@ function demoUpdateConfig(p) {
     patch.blockedSeats.forEach((s) => { const id = String(s || '').trim().toUpperCase(); if (SEAT_BY_ID[id]) set[id] = true; });
     c.blockedSeats = Object.keys(set).sort();
   }
-  if (Object.prototype.hasOwnProperty.call(patch, 'holdMinutes')) {
-    const hm = Number(patch.holdMinutes);
-    if (!isFinite(hm) || hm !== Math.round(hm) || hm < 1 || hm > 30) return demoErr('BAD_HOLD', '예약대기(홀드) 시간은 1~30분 사이 정수로 정해 주세요.');
-    c.holdMinutes = hm;
-  }
+  /* holdMinutes 는 없어진 설정 — 요청에 있어도 무시한다 */
   demoSave();
   return { ok: true, config: demoPublicConfig(c), open: openStateOf(c) };
 }
@@ -1412,7 +1405,6 @@ function demoCancelBooking(p) {
   if (target.status === 'cancelled') return { ok: true, already: true };
   target.status = 'cancelled';
   target.updatedAt = new Date().toISOString();
-  target.expiresAt = '';
   demoSave();
   return { ok: true, bookingId: target.bookingId, seatId: target.seatId };
 }
@@ -1422,12 +1414,10 @@ function demoResetSeat(p) {
   if (auth.err) return auth.err;
   const seatId = String(p.seatId || '').trim().toUpperCase();
   if (!SEAT_BY_ID[seatId]) return demoErr('NO_SEAT', '없는 좌석입니다: ' + seatId);
-  const nowMs = Date.now();
-  if (demoExpireStale(st, nowMs)) demoSave();
-  const now = new Date(nowMs).toISOString();
+  const now = new Date().toISOString();
   let cleared = 0;
   st.bookings.forEach((b) => {
-    if (b.seatId === seatId && (b.status === 'pending' || b.status === 'confirmed')) { b.status = 'cancelled'; b.updatedAt = now; b.expiresAt = ''; cleared += 1; }
+    if (b.seatId === seatId && (b.status === 'pending' || b.status === 'confirmed')) { b.status = 'cancelled'; b.updatedAt = now; cleared += 1; }
   });
   demoSave();
   return { ok: true, seatId: seatId, cleared: cleared };
@@ -1440,12 +1430,11 @@ function demoBlockSeat(p) {
   if (!SEAT_BY_ID[seatId]) return demoErr('NO_SEAT', '없는 좌석입니다: ' + seatId);
   const want = !!p.blocked;
   const list = (st.config.blockedSeats || []).slice();
-  if (demoExpireStale(st, Date.now())) demoSave();
   if (want) {
     if (st.bookings.some((b) => b.seatId === seatId && b.status === 'confirmed')) return demoErr('SEAT_CONFIRMED', '확정된 팀이 있어 강제 마감할 수 없습니다. 먼저 [확정 취소]를 해 주세요.');
     if (list.indexOf(seatId) < 0) list.push(seatId);
     const now = new Date().toISOString();
-    st.bookings.forEach((b) => { if (b.seatId === seatId && b.status === 'pending') { b.status = 'cancelled'; b.updatedAt = now; b.expiresAt = ''; } });
+    st.bookings.forEach((b) => { if (b.seatId === seatId && b.status === 'pending') { b.status = 'cancelled'; b.updatedAt = now; } });
   } else {
     const idx = list.indexOf(seatId); if (idx >= 0) list.splice(idx, 1);
   }
@@ -1641,7 +1630,13 @@ function getInvites() { return meActive().filter((b) => b.status === 'pending' &
 function getLedPending() { return meActive().filter((b) => b.status === 'pending' && b.isLeader); }
 function getConfirmed() { return meActive().filter((b) => b.status === 'confirmed'); }
 function getJoinedPending() { return meActive().filter((b) => b.status === 'pending' && !b.isLeader && b.myConsent === 'accept'); }
-function canApplyNew() { return !!state.session && meActive().length === 0; }
+/* 내가 동의(accept)한 멤버로 속한 활성 팀(pending | confirmed) — 한 사람 한 팀. 동의 안 한 초대는 잠그지 않는다 */
+function myBusyTeam() {
+  const sid = state.session && state.session.studentId;
+  if (!sid) return null;
+  return meActive().find((b) => b.consents && b.consents[sid] === 'accept') || null;
+}
+function canApplyNew() { return !!state.session && !myBusyTeam(); }
 function openInfo() {
   if (state.status && typeof state.status.isOpen === 'boolean') {
     return { isOpen: state.status.isOpen, reason: state.status.reason, notice: state.status.notice || '', openAt: state.status.openAt || '', closeAt: state.status.closeAt || '' };
@@ -1656,23 +1651,11 @@ function statusOfSeat(seatId) {
   return null;
 }
 function seatStateOf(seatId) { const i = statusOfSeat(seatId); return i && i.state ? i.state : 'open'; }
-function serverNowMs() { return Date.now() + (state.clockSkew || 0); }
-function remainingMs(expiresAt) {
-  if (!expiresAt) return 0;
-  const t = Date.parse(expiresAt);
-  return isNaN(t) ? 0 : t - serverNowMs();
-}
-function fmtRemain(ms) {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return Math.floor(s / 60) + ':' + pad2(s % 60);
-}
-function holdMinLabel() {
-  const hm = (state.status && state.status.holdMinutes) || (state.me && state.me.holdMinutes) || 3;
-  return hm + '분';
-}
+function seatChallengers(seatId) { const i = statusOfSeat(seatId); return (i && i.challengers) || 0; }
+function seatDead(seatId) { const st = seatStateOf(seatId); return st === 'confirmed' || st === 'blocked'; }
 function mySeatRole(seatId) {
   if (getConfirmed().some((b) => b.seatId === seatId)) return 'confirmed';
-  if (getLedPending().some((b) => b.seatId === seatId)) return 'applied';
+  if (getLedPending().some((b) => b.seatId === seatId) || getJoinedPending().some((b) => b.seatId === seatId)) return 'applied';
   if (getInvites().some((b) => b.seatId === seatId)) return 'invited';
   return '';
 }
@@ -1760,6 +1743,12 @@ function renderStepBar() {
   });
 }
 
+/* 최근에 끝난 신청(취소·거절·lost) 안내 문구 */
+function endedText(le) {
+  if (le.status === 'lost') return le.seatId + ' 좌석은 다른 팀이 먼저 확정했어요. 다른 좌석에 다시 신청해 주세요.';
+  if (le.status === 'expired') return le.seatId + ' 좌석 신청이 종료됐어요. 다른 좌석에 다시 신청해 주세요.';
+  return le.seatId + ' 좌석 신청이 취소됐어요. 신청자가 취소했거나 초대받은 친구가 거절해 좌석이 다시 열렸어요.';
+}
 function renderBanners() {
   let html = '';
   const oi = openInfo();
@@ -1776,17 +1765,13 @@ function renderBanners() {
       html += '<div class="banner invite" role="status"><div><span class="bi">📨</span> <b>받은 초대 ' + inv.length + '건</b>이 있어요. 확인하고 동의해 주세요.</div><button type="button" class="btn primary sm" data-goto="1">초대 확인하기</button></div>';
     }
   }
-  /* 활동 중인 신청이 없는데 최근에 끝난 신청(만료·취소·거절)이 있으면 한 줄 안내 */
+  /* 활동 중인 신청이 없는데 최근에 끝난 신청(취소·거절·lost)이 있으면 한 줄 안내 */
   if (state.session && state.me && meActive().length === 0) {
     const le = state.me.lastEnded;
     if (le && le.seatId && !state.dismissedEnded[le.bookingId]) {
       const age = Date.now() - Date.parse(le.updatedAt);
       if (!isNaN(age) && age < 72 * 3600 * 1000) {
-        let text;
-        if (le.status === 'expired') text = le.seatId + ' 좌석은 동의 시간이 지나 자동으로 취소되었어요. 다른 좌석을 다시 골라 보세요.';
-        else if (le.status === 'lost') text = le.seatId + ' 좌석은 아쉽게 먼저 마감되었어요.';
-        else text = le.seatId + ' 좌석 신청이 취소되었어요. 친구가 거절했거나 신청이 취소되어 좌석이 풀렸어요.';
-        html += '<div class="banner info" role="status"><span class="bi">ℹ️</span><div style="flex:1">' + esc(text) + '<span class="banner-sub">' + esc(fmtTime(le.updatedAt)) + '</span></div><button type="button" class="btn ghost sm" data-ended-dismiss="' + esc(le.bookingId) + '">확인</button></div>';
+        html += '<div class="banner info" role="status"><span class="bi">ℹ️</span><div style="flex:1">' + esc(endedText(le)) + '<span class="banner-sub">' + esc(fmtTime(le.updatedAt)) + '</span></div><button type="button" class="btn ghost sm" data-ended-dismiss="' + esc(le.bookingId) + '">확인</button></div>';
       }
     }
   }
@@ -1796,7 +1781,7 @@ function renderBanners() {
 function renderStudent() {
   renderTopbar();
   const step = state.step;
-  /* 다른 단계의 화면 내용은 비워 둔다 (숨어 있는 옛 카운트다운·초대 카드가 남지 않게) */
+  /* 다른 단계의 화면 내용은 비워 둔다 (숨어 있는 옛 카드가 남지 않게) */
   if (step !== 5) { const sc = $('#statusCards'); if (sc && sc.firstChild) sc.innerHTML = ''; }
   if (step !== 1) { const pb = $('#profileBox'); if (pb && pb.firstChild) pb.innerHTML = ''; }
   $('#view-login').hidden = step !== 1;
@@ -1897,18 +1882,17 @@ function inviteCardHtml(inv) {
   const accepted = inv.members.filter((id) => inv.consents[id] === 'accept').length;
   const open = isOpenNow();
   const alreadyConfirmed = getConfirmed().length > 0;
-  const rem = remainingMs(inv.expiresAt);
-  const held = rem > 0;
+  const busy = myBusyTeam();
+  const busyElsewhere = busy && busy.bookingId !== inv.bookingId;
   let note = '';
   if (!open) note = '예매가 열린 뒤에 동의할 수 있어요.';
   else if (alreadyConfirmed) note = '이미 다른 좌석이 확정되어 있어 이 초대는 받을 수 없어요. 거절해 주세요.';
-  else if (!held) note = '동의 시간이 지나 곧 자동으로 풀리는 초대예요. 주인(신청자)이 다시 신청할 수 있어요.';
-  const canAct = open && !alreadyConfirmed && held;
+  else if (busyElsewhere) note = '이미 다른 좌석 신청에 동의해 진행 중이에요. 그 신청이 끝난 뒤에 동의할 수 있어요. 한 사람은 한 팀에만 동의할 수 있습니다.';
+  const canAct = open && !alreadyConfirmed && !busyElsewhere;
   return '<div class="invite-card" data-booking="' + esc(inv.bookingId) + '">' +
-    '<div class="invite-top"><span class="badge amber">초대 도착 · 예약대기중</span><span class="invite-title">' + esc(inv.leaderId) + '님이 함께 앉자고 초대했어요</span><span class="invite-when">' + esc(fmtTime(inv.createdAt)) + '</span></div>' +
+    '<div class="invite-top"><span class="badge amber">초대 도착</span><span class="invite-title">' + esc(inv.leaderId) + '님이 함께 앉자고 초대했어요</span><span class="invite-when">' + esc(fmtTime(inv.createdAt)) + '</span></div>' +
     '<div class="invite-seat-line"><span class="seat-badge"><b>' + esc(inv.seatId) + '</b>· ' + seat.cap + '인석 · ' + esc(seat.col) + '열</span><span class="muted" style="font-size:12.5px;font-weight:700">동의 ' + accepted + ' / ' + inv.members.length + '명</span></div>' +
-    '<div class="invite-hold">⏱ 예약대기중 · 남은 시간 <span class="hold-timer cd" data-exp="' + esc(inv.expiresAt) + '">' + fmtRemain(rem) + '</span><span style="font-weight:600;color:#8B7536">— 시간 안에 모두 동의하면 즉시 확정!</span></div>' +
-    '<div class="invite-desc">' + esc(studentLabel(inv.leaderId)) + ' 친구가 <b>' + esc(inv.seatId) + '</b> 좌석에 함께 앉을 친구로 초대했어요. 동의하면 이 팀이 확정될 수 있어요.</div>' +
+    '<div class="invite-desc">' + esc(studentLabel(inv.leaderId)) + ' 친구가 <b>' + esc(inv.seatId) + '</b> 좌석에 함께 앉을 친구로 초대했어요. 전원 동의를 먼저 마치는 팀이 확정됩니다.</div>' +
     '<div class="team-chips">' + consentSummaryChips(inv, state.session.studentId) + '</div>' +
     (note ? '<div class="warnbox" style="margin:0 0 12px">' + esc(note) + '</div>' : '') +
     '<div class="invite-actions">' +
@@ -1973,15 +1957,18 @@ async function handleInviteAction(bookingId, decision, btn) {
   if (btn) btn.disabled = true;
   const res = await api('respond', { studentId: state.session.studentId, code: state.session.code, bookingId: bookingId, decision: decision });
   if (!res.ok) {
-    toast(res.message || '처리하지 못했어요.');
+    toast(res.message || '처리하지 못했어요.', 3400);
     await refreshSession(true); await refreshStatus(true);
-    if (state.view === 'student') renderStudent();
+    if (state.view === 'student') {
+      if (['SEAT_TAKEN', 'BOOKING_CLOSED'].indexOf(res.code) >= 0) goStep(landingStep());
+      else renderStudent();
+    }
     return;
   }
   if (decision === 'accept') {
-    toast(res.confirmed ? '🎉 모든 친구가 동의했어요! 좌석이 확정되었습니다.' : '동의했어요. 다른 친구들의 동의를 기다려요.', 3200);
+    toast(res.confirmed ? '🎉 ' + (res.message || '모든 친구가 동의했습니다! 좌석이 확정됐어요.') : '동의했어요. 다른 친구들의 동의를 기다려요.', 3600);
   } else {
-    toast('초대를 거절했어요. 좌석이 바로 풀려 다른 팀이 신청할 수 있어요.', 3200);
+    toast('초대를 거절해 팀 신청이 취소됐어요.', 3400);
   }
   await refreshSession(true); await refreshStatus(true);
   if (state.view === 'student') goStep(landingStep());
@@ -1998,14 +1985,11 @@ function renderSeatNotice() {
   const el = $('#seatNotice');
   let html = '';
   if (state.session && state.me) {
-    const active = meActive();
-    if (active.length) {
-      const b = active[0];
-      if (b.status === 'confirmed') {
-        html += '<div class="banner info"><span class="bi">✅</span><div style="flex:1">이미 <b>' + esc(seatTitle(b.seatId)) + '</b> 좌석이 확정되어 있어요. 한 사람은 좌석 1개만 확정할 수 있습니다. <button type="button" class="btn soft sm" data-goto="5">동의 현황 보기</button></div></div>';
-      } else {
-        html += '<div class="banner" style="background:#FEF7E3;border-color:#E7C877;color:#6B4E0B"><span class="bi">⏱</span><div style="flex:1">지금 <b>' + esc(seatTitle(b.seatId)) + '</b> 좌석이 <b>예약대기중</b>이에요. 남은 시간 <b class="cd" data-exp="' + esc(b.expiresAt) + '">' + fmtRemain(remainingMs(b.expiresAt)) + '</b><span class="banner-sub">그 시간 안에 친구 전원이 동의하면 확정됩니다. 시간이 지나거나 취소하면 좌석이 다시 풀립니다.</span></div><button type="button" class="btn soft sm" data-goto="5">동의 현황 보기</button></div>';
-      }
+    const b = myBusyTeam();
+    if (b && b.status === 'confirmed') {
+      html += '<div class="banner info"><span class="bi">✅</span><div style="flex:1">이미 <b>' + esc(seatTitle(b.seatId)) + '</b> 좌석이 확정되어 있어요. 한 사람은 좌석 1개만 확정할 수 있습니다. <button type="button" class="btn soft sm" data-goto="5">동의 현황 보기</button></div></div>';
+    } else if (b && b.status === 'pending') {
+      html += '<div class="banner" style="background:#FEF7E3;border-color:#E7C877;color:#6B4E0B"><span class="bi">✳</span><div style="flex:1">지금 <b>' + esc(seatTitle(b.seatId)) + '</b> 좌석 신청에 동의해 친구들의 동의를 기다리고 있어요.<span class="banner-sub">전원 동의를 먼저 마친 팀이 확정됩니다. 다른 팀이 먼저 확정하면 이 신청은 종료돼요.</span></div><button type="button" class="btn soft sm" data-goto="5">동의 현황 보기</button></div>';
     }
   }
   el.innerHTML = html;
@@ -2021,18 +2005,17 @@ function renderBoard() {
     html += '<div class="seat-row"><div class="row-head"><span class="row-name">' + col + '열</span><span class="row-cap">40명</span></div><div class="seat-grid">';
     SEATS.filter((s) => s.col === col).forEach((s) => {
       const info = statusOfSeat(s.id);
-      const stt = info && info.state ? info.state : 'open';   /* open | pending | confirmed | blocked */
+      const stt = info && info.state ? info.state : 'open';   /* open | confirmed | blocked */
+      const rivals = (info && info.challengers) || 0;       /* 도전 중인 팀 수 (확정 전에만) */
       const dead = stt === 'confirmed' || stt === 'blocked';
-      const held = stt === 'pending';
-      const exp = (info && info.expiresAt) || '';
       const myRole = mySeatRole(s.id);
-      const selected = state.selectedSeat === s.id && !dead && !held;
+      const selected = state.selectedSeat === s.id && !dead;
       const matches = filter === 'all' || String(s.cap) === String(filter);
-      if (matches && !dead && !held) selectableCount += 1;
+      if (matches && !dead) selectableCount += 1;
       const cls = ['seat', 'cap' + s.cap];
       if (s.tall) cls.push('tall');
       if (dead) cls.push('is-dead');
-      else if (held) cls.push('is-pending');
+      else if (rivals > 0) cls.push('has-rivals');
       if (selected) cls.push('is-selected');
       if (myRole === 'confirmed' || myRole === 'applied') cls.push('is-mine');
       if (!matches) cls.push('is-filtered');
@@ -2051,20 +2034,13 @@ function renderBoard() {
       } else if (stt === 'blocked') {
         midHtml = '<span class="sid">마감</span>';
         bottomHtml = '<span class="state-txt" style="color:#8D968F">선생님</span>';
-      } else if (held) {
-        midHtml = '<span class="sid">' + esc(s.id) + '</span>';
-        if (myRole === 'applied') {
-          checkHtml = '<span class="check">✓</span>';
-          bottomHtml = '<span class="wait cd" data-exp="' + esc(exp) + '" data-prefix="내 선택 ">내 선택 ' + fmtRemain(remainingMs(exp)) + '</span>';
-        } else {
-          dotHtml = '<span class="dot"></span>';
-          bottomHtml = '<span class="wait cd" data-exp="' + esc(exp) + '" data-prefix="예약대기 ">예약대기 ' + fmtRemain(remainingMs(exp)) + '</span>';
-        }
       } else {
         midHtml = '<span class="sid">' + esc(s.id) + '</span>';
         if (selected) {
           checkHtml = '<span class="check">✓</span>';
           bottomHtml = '<span class="state-txt">내 선택</span>';
+        } else if (rivals > 0) {
+          bottomHtml = '<span class="wait rivals">도전 중 ' + rivals + '팀</span>';
         } else {
           bottomHtml = '<span class="state-txt">신청 가능</span>';
         }
@@ -2072,10 +2048,10 @@ function renderBoard() {
       const bits = [s.id + ' ' + s.cap + '인석'];
       if (stt === 'confirmed') bits.push('확정 마감');
       else if (stt === 'blocked') bits.push('선생님 마감');
-      else if (held) bits.push('예약대기중, 남은 시간 ' + fmtRemain(remainingMs(exp)));
+      else if (rivals > 0) bits.push('도전 중 ' + rivals + '팀, 신청 가능');
       else bits.push('신청 가능');
       if (myRole === 'confirmed') bits.push('내 확정 좌석');
-      else if (myRole === 'applied') bits.push('내 선택');
+      else if (myRole === 'applied') bits.push('내가 도전 중인 좌석');
       html += '<button type="button" class="' + cls.join(' ') + '" data-seat="' + esc(s.id) + '" style="grid-column:' + s.gridCol + ';grid-row:' + s.gridRow + '" aria-label="' + esc(bits.join(', ')) + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' + dotHtml + checkHtml + capHtml + midHtml + bottomHtml + '</button>';
     });
     html += '</div></div>';
@@ -2093,17 +2069,19 @@ function updateSelectBar() {
   if (!seat) {
     $('#sbSeat').textContent = '아직 선택하지 않았어요';
     let d = isOpenNow() ? '좌석을 누르면 선택됩니다.' : '지금은 예매가 열려 있지 않아 좌석을 고를 수 없어요.';
-    if (isOpenNow() && state.session && !canApplyNew()) d = '이미 예약대기중이거나 확정된 좌석이 있어 새로 신청할 수 없어요. [동의 현황]을 확인해 주세요.';
+    if (isOpenNow() && state.session && !canApplyNew()) d = '이미 신청에 동의해 진행 중이거나 확정된 좌석이 있어 새로 신청할 수 없어요. [동의 현황]을 확인해 주세요.';
     $('#sbDesc').textContent = d;
     btn.disabled = true;
     return;
   }
   const info = statusOfSeat(id);
+  const rivals = (info && info.challengers) || 0;
   $('#sbSeat').innerHTML = esc(id) + ' <small>' + seat.cap + '인석 · ' + seat.col + '열 · 정원 ' + seat.cap + '명</small>';
-  let desc = '친구 ' + (seat.cap - 1) + '명을 초대합니다. 신청하면 ' + holdMinLabel() + ' 동안 예약대기중으로 잠깁니다.';
+  let desc = '친구 ' + (seat.cap - 1) + '명을 초대합니다. 같은 좌석에 여러 팀이 도전할 수 있고, 전원 동의를 먼저 마친 팀이 확정됩니다.';
+  if (rivals > 0) desc += ' 지금 이 좌석에 ' + rivals + '팀이 도전 중이에요.';
   if (!canApply) desc = isOpenNow() ? '지금은 새로 신청할 수 없어요. 동의 현황을 확인해 주세요.' : '지금은 예매가 열려 있지 않아 신청할 수 없어요.';
   $('#sbDesc').textContent = desc;
-  btn.disabled = !(canApply && !(info && (info.state === 'confirmed' || info.state === 'blocked' || info.state === 'pending')));
+  btn.disabled = !(canApply && !(info && (info.state === 'confirmed' || info.state === 'blocked')));
 }
 
 function startFriendsForSeat() {
@@ -2125,7 +2103,7 @@ function renderFriendsView() {
   const seat = SEAT_BY_ID[state.selectedSeat];
   if (!seat) { state.step = 2; renderStudent(); return; }
   $('#frSeatChip').innerHTML = '<b>' + esc(seat.id) + '</b> · ' + seat.cap + '인석 · ' + seat.col + '열';
-  $('#frDesc').innerHTML = esc(seat.id) + '는 <b>' + seat.cap + '인석</b>이에요. 본인을 빼고 <b>' + (seat.cap - 1) + '명</b>의 친구 학번을 입력하세요. 학년·반은 상관없어요.<br><span style="color:#996415;font-weight:700">[신청하기]를 누르면 좌석이 ' + holdMinLabel() + ' 동안 예약대기중으로 잠기고, 그 안에 친구 전원이 동의하면 즉시 확정됩니다.</span>';
+  $('#frDesc').innerHTML = esc(seat.id) + '는 <b>' + seat.cap + '인석</b>이에요. 본인을 빼고 <b>' + (seat.cap - 1) + '명</b>의 친구 학번을 입력하세요. 학년·반은 상관없어요.<br><span style="color:#996415;font-weight:700">[신청하기]를 누르면 친구들에게 초대가 가고, 친구 전원이 동의를 마치는 순간 이 좌석이 확정됩니다. 같은 좌석에 다른 팀도 도전할 수 있으니 전원 동의를 먼저 마친 팀이 확정됩니다.</span>';
   const n = seat.cap - 1;
   if (!Array.isArray(state.friends) || state.friends.length !== n) state.friends = new Array(n).fill('');
   let html = '';
@@ -2163,6 +2141,15 @@ function validateFriends() {
   return true;
 }
 
+/* 새 규칙 안내 (신청 확인 화면·좌석 화면 공용) */
+const RULE_LINES = [
+  '전원 동의를 먼저 마친 팀이 확정됩니다(서버 도착 순). 자리를 미리 잡아 두는 대기 시간은 없습니다.',
+  '한 사람은 한 팀에만 동의할 수 있습니다.',
+  '신청 취소는 팀을 만든 사람만 할 수 있고, 동의한 팀원은 동의를 되돌릴 수 없습니다.'
+];
+function rulesHtml() {
+  return RULE_LINES.map((t) => '<div>' + esc(t) + '</div>').join('');
+}
 /* ── 4단계: 신청 확인 ─────────────────────────────────────── */
 function renderConfirmView() {
   const seat = SEAT_BY_ID[state.selectedSeat];
@@ -2171,22 +2158,21 @@ function renderConfirmView() {
   $('#cfSeat').innerHTML = esc(seat.id) + ' <span class="sub">' + seat.cap + '인석 · ' + seat.col + '열 · 정원 ' + seat.cap + '명</span>';
   $('#cfMe').innerHTML = esc(studentLabel(me)) + ' <span class="sub">학번 ' + esc(me) + ' · 신청자로 자동 동의</span>';
   $('#cfFriends').innerHTML = state.friends.map((f) => '<span class="f">' + esc(studentLabel(f)) + ' <small>학번 ' + esc(f) + '</small></span>').join('');
-  $('#cfRule').textContent = '모든 친구가 동의하면 최종 확정됩니다. [신청하기]를 누르면 좌석이 ' + holdMinLabel() + ' 동안 예약대기중으로 잠기고, 그 안에 전원이 동의하면 즉시 확정됩니다. 시간이 지나거나 한 명이라도 거절하면 자동으로 취소되어 좌석이 풀립니다.';
+  $('#cfRule').innerHTML = rulesHtml();
   const info = statusOfSeat(seat.id);
   const stt = info && info.state ? info.state : 'open';
+  const rivals = (info && info.challengers) || 0;
   const warn = $('#cfWarn');
   const btn = $('#cfSubmitBtn');
   if (stt === 'confirmed' || stt === 'blocked') {
     warn.hidden = false; warn.textContent = '앗, 이 좌석은 방금 마감되었어요. 다른 좌석을 선택해 주세요.';
-    btn.disabled = true;
-  } else if (stt === 'pending') {
-    warn.hidden = false; warn.textContent = '앗, 이 좌석은 지금 다른 팀이 예약대기중이에요. (남은 시간 ' + fmtRemain(remainingMs(info.expiresAt)) + ') 시간이 지나면 다시 신청할 수 있어요.';
     btn.disabled = true;
   } else if (!isOpenNow()) {
     warn.hidden = false; warn.textContent = '현재 예매 오픈 전(또는 일시 중단) 상태입니다. 관리자 오픈 후 이용할 수 있습니다.';
     btn.disabled = true;
   } else {
     warn.hidden = true; btn.disabled = false;
+    if (rivals > 0) { warn.hidden = false; warn.textContent = '지금 이 좌석에는 ' + rivals + '팀이 먼저 도전하고 있어요. 그래도 신청할 수 있고, 전원 동의를 먼저 마치면 확정됩니다.'; }
   }
   $('#cfErr').hidden = true;
   btn.textContent = '신청하기';
@@ -2206,13 +2192,14 @@ async function submitApply() {
     const err = $('#cfErr');
     err.textContent = res.message || '신청하지 못했습니다.'; err.hidden = false;
     btn.disabled = false; btn.textContent = '신청하기';
-    if (['SEAT_TAKEN', 'SEAT_BLOCKED', 'SEAT_HELD', 'CLOSED', 'ALREADY_ACTIVE', 'ALREADY_CONFIRMED', 'MEMBER_BUSY'].indexOf(res.code) >= 0) {
+    if (['SEAT_TAKEN', 'SEAT_BLOCKED', 'CLOSED', 'ALREADY_ACTIVE', 'ALREADY_CONFIRMED', 'MEMBER_BUSY'].indexOf(res.code) >= 0) {
       await refreshStatus(true); await refreshSession(true);
+      if (res.code === 'SEAT_TAKEN' || res.code === 'ALREADY_CONFIRMED' || res.code === 'ALREADY_ACTIVE') btn.disabled = true;
     }
     return;
   }
   state.selectedSeat = null; state.friends = [];
-  toast('신청 완료! 좌석을 ' + holdMinLabel() + ' 동안 예약대기중으로 잡았어요. 친구들의 동의를 기다려요.', 3400);
+  toast('신청 완료! 친구들에게 초대가 갔어요. 전원 동의를 먼저 마치면 좌석이 확정됩니다.', 3600);
   await refreshSession(true); await refreshStatus(true);
   goStep(5);
 }
@@ -2227,15 +2214,12 @@ function statusCardHtml(b) {
   const confirmed = b.status === 'confirmed';
   const pct = Math.round(accepted / total * 100);
   const open = isOpenNow();
-  const badge = confirmed ? '<span class="badge green">확정</span>' : '<span class="badge amber">예약대기중</span>';
+  const badge = confirmed ? '<span class="badge green">확정</span>' : '<span class="badge amber">동의 기다리는 중</span>';
   let hero = '';
   if (confirmed) {
     hero = '<div class="confirmed-hero"><h3>🎉 좌석이 확정되었습니다!</h3><p>월곡제에서 <span class="big-seat">' + esc(b.seatId) + '</span> (' + seat.cap + '인석 · ' + esc(seat.col) + '열) 좌석에서 만나요. 확정된 좌석은 바꿀 수 없어요.</p></div>';
   } else if (pending) {
-    hero = '<div class="hold-box">' +
-      '<div><div class="hold-t">⏱ 예약대기중 · 남은 시간</div><div class="hold-timer cd" data-exp="' + esc(b.expiresAt) + '">' + fmtRemain(remainingMs(b.expiresAt)) + '</div></div>' +
-      '<div class="hold-n">시간 안에 친구 <b>전원</b>이 동의하면 <b>즉시 확정</b>됩니다.<br>한 명이라도 거절하거나 시간이 지나면 자동으로 취소되고 좌석이 풀립니다.</div>' +
-    '</div>';
+    hero = '<div class="infobox" style="margin:12px 0"><b>전원 동의를 먼저 마친 팀이 확정됩니다(서버 도착 순).</b> 자리를 미리 잡아 두는 대기 시간은 없습니다.<br>같은 좌석에 여러 팀이 도전할 수 있고, 다른 팀이 먼저 확정하면 이 신청은 자동으로 종료됩니다.</div>';
   }
   const rows = b.members.map((id) => {
     const st = b.consents[id] || 'pending';
@@ -2252,24 +2236,27 @@ function statusCardHtml(b) {
   let actions = '';
   if (pending) {
     if (b.isLeader) {
-      note = (open ? '' : '예매가 일시 중단된 동안에는 친구들이 동의할 수 없어요. ') + '친구들이 각자 로그인해 초대를 동의하면 확정됩니다. 확정 전에는 언제든 취소할 수 있어요.';
+      note = (open ? '' : '예매가 일시 중단된 동안에는 친구들이 동의할 수 없어요. ') + '친구들이 각자 로그인해 초대를 동의하면 전원 동의 완료와 동시에 확정됩니다. 확정 전에는 신청자만 취소할 수 있어요.';
       actions += '<button type="button" class="btn danger-soft" data-st-act="cancel" data-booking="' + esc(b.bookingId) + '">신청 취소</button>';
     } else if (b.myConsent === 'pending') {
-      note = open ? '이 초대에 아직 응답하지 않았어요. 시간 안에 동의해야 확정됩니다.' : '예매가 열린 뒤에 동의할 수 있어요.';
-      actions += '<button type="button" class="btn primary" data-inv-act="accept" data-booking="' + esc(b.bookingId) + '"' + (open ? '' : ' disabled') + '>동의하고 참여하기</button>' +
+      note = open ? '이 초대에 아직 응답하지 않았어요. 동의를 누르면 이 팀의 동의 현황에 반영됩니다.' : '예매가 열린 뒤에 동의할 수 있어요.';
+      const busyElsewhere = !!myBusyTeam();
+      actions += '<button type="button" class="btn primary" data-inv-act="accept" data-booking="' + esc(b.bookingId) + '"' + ((open && !busyElsewhere) ? '' : ' disabled') + '>동의하고 참여하기</button>' +
                  '<button type="button" class="btn ghost" data-inv-act="decline" data-booking="' + esc(b.bookingId) + '"' + (open ? '' : ' disabled') + '>거절</button>';
     } else if (b.myConsent === 'accept') {
-      note = '동의를 마쳤어요. 나머지 친구들을 기다리는 중입니다. (신청자만 취소할 수 있어요)';
+      note = '동의를 마쳤어요. 동의한 팀원은 동의를 되돌릴 수 없고, 신청 취소는 팀을 만든 신청자만 할 수 있습니다.';
     } else {
       note = '이 초대를 거절했어요.';
     }
   } else if (confirmed) {
-    note = '확정된 좌석은 신청 취소를 할 수 없어요. 변경이 필요하면 선생님께 문의해 주세요.';
+    note = '확정된 좌석은 취소할 수 없어요. 변경이 필요하면 선생님께 문의해 주세요.';
   }
+  const sub = esc(seat.col) + '열 · ' + seat.cap + '인석 · 신청자 ' + esc(studentLabel(b.leaderId)) + ' (' + esc(b.leaderId) + ') · 신청 ' + esc(fmtTime(b.createdAt)) +
+    (confirmed && b.confirmedAt ? ' · 확정 ' + esc(fmtTime(b.confirmedAt)) : '');
   return '<div class="panel status-card" data-booking="' + esc(b.bookingId) + '">' +
     '<div class="panel-head">' +
       '<div><div class="kicker">5단계 · 동의 현황</div><h2>' + esc(b.seatId) + ' 좌석 ' + badge + '</h2>' +
-        '<div class="status-sub">' + esc(seat.col) + '열 · ' + seat.cap + '인석 · 신청자 ' + esc(studentLabel(b.leaderId)) + ' (' + esc(b.leaderId) + ') · 신청 ' + esc(fmtTime(b.createdAt)) + '</div></div>' +
+        '<div class="status-sub">' + sub + '</div></div>' +
       '<div><button type="button" class="btn ghost sm" data-st-act="refresh">🔄 새로고침</button></div>' +
     '</div>' +
     hero +
@@ -2277,24 +2264,28 @@ function statusCardHtml(b) {
     '<ul class="team-list">' + rows + '</ul>' +
     (note ? '<div class="status-note">' + esc(note) + '</div>' : '') +
     (actions ? '<div class="panel-actions">' + actions + '</div>' : '') +
-    (pending ? '<div style="margin-top:12px"><span class="auto-note">남은 시간은 1초마다 줄어들고, 동의 현황은 10초마다 새로 확인합니다</span></div>' : '') +
+    (pending ? '<div style="margin-top:12px"><span class="auto-note">동의 현황은 10초마다 새로 확인합니다</span></div>' : '') +
   '</div>';
 }
 
 function renderStatusView() {
   const wrap = $('#statusCards');
   if (!state.session || !state.me) { wrap.innerHTML = ''; return; }
-  const active = meActive().slice().sort((a, b) => { if (a.status !== b.status) return a.status === 'confirmed' ? -1 : 1; if (a.isLeader !== b.isLeader) return a.isLeader ? -1 : 1; return 0; });
+  const active = meActive().slice().sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'confirmed' ? -1 : 1;
+    const ab = a.consents[state.session.studentId] === 'accept' ? 0 : 1;
+    const bb = b.consents[state.session.studentId] === 'accept' ? 0 : 1;
+    if (ab !== bb) return ab - bb;
+    if (a.isLeader !== b.isLeader) return a.isLeader ? -1 : 1;
+    return 0;
+  });
   let html = '';
   active.forEach((b) => { html += statusCardHtml(b); });
   const le = state.me.lastEnded;
   if (le && !active.some((b) => b.bookingId === le.bookingId) && !state.dismissedEnded[le.bookingId]) {
     const age = Date.now() - Date.parse(le.updatedAt);
     if (!isNaN(age) && age < 72 * 3600 * 1000) {
-      let text;
-      if (le.status === 'expired') text = le.seatId + ' 좌석은 동의 시간이 지나 자동으로 취소되었어요. 좌석이 다시 풀렸으니 다른 좌석을 고를 수 있어요. (' + fmtTime(le.updatedAt) + ')';
-      else if (le.status === 'lost') text = le.seatId + ' 좌석은 아쉽게 먼저 마감되었어요. (' + fmtTime(le.updatedAt) + ')';
-      else text = le.seatId + ' 좌석 신청이 취소되었어요. 친구가 거절했거나 신청이 취소되어 좌석이 풀렸어요. (' + fmtTime(le.updatedAt) + ')';
+      const text = endedText(le) + ' (' + fmtTime(le.updatedAt) + ')';
       html += '<div class="ended-card" data-ended="' + esc(le.bookingId) + '">' + esc(text) +
         '<div class="ended-actions">' +
           '<button type="button" class="btn ghost sm" data-st-act="dismiss" data-booking="' + esc(le.bookingId) + '">확인</button>' +
@@ -2319,7 +2310,7 @@ async function handleStatusAction(act, bookingId, btn) {
     renderStatusView();
   } else if (act === 'cancel') {
     const b = meActive().find((x) => x.bookingId === bookingId);
-    const ok = await confirmDialog('신청을 취소할까요?', (b ? seatTitle(b.seatId) + ' 좌석 신청' : '이 신청') + '을 취소하면 초대받은 친구들도 더 이상 동의할 수 없게 됩니다.', '신청 취소', { kind: 'danger-soft', cancelLabel: '닫기' });
+    const ok = await confirmDialog('신청을 취소할까요?', (b ? seatTitle(b.seatId) + ' 좌석 신청' : '이 신청') + '을 취소하면 초대받은 친구들도 더 이상 동의할 수 없게 됩니다.\n(신청 취소는 팀을 만든 사람만 할 수 있습니다.)', '신청 취소', { kind: 'danger-soft', cancelLabel: '닫기' });
     if (!ok) return;
     if (btn) btn.disabled = true;
     const res = await api('cancel', { studentId: state.session.studentId, code: state.session.code, bookingId: bookingId });
@@ -2362,10 +2353,9 @@ $('#seatBoard').addEventListener('click', (e) => {
   const stt = info && info.state ? info.state : 'open';
   if (stt === 'confirmed') { toast('이미 확정되어 마감된 좌석이에요.'); return; }
   if (stt === 'blocked') { toast('선생님이 마감한 좌석이에요.'); return; }
-  if (stt === 'pending') { toast('예약대기중입니다. 남은 시간: ' + fmtRemain(remainingMs(info.expiresAt))); return; }
   if (!state.session || !state.me) { toast('먼저 로그인해 주세요.'); return; }
   if (!isOpenNow()) { toast('현재 예매 오픈 전(또는 일시 중단) 상태예요. 관리자 오픈 후 이용할 수 있습니다.'); return; }
-  if (!canApplyNew()) { toast('이미 예약대기중이거나 확정된 좌석이 있어요. [동의 현황]에서 확인해 주세요.'); return; }
+  if (!canApplyNew()) { toast('이미 신청에 동의해 진행 중이거나 확정된 좌석이 있어요. [동의 현황]에서 확인해 주세요.'); return; }
   if (state.selectedSeat === id) { state.selectedSeat = null; state.friends = []; }
   else { state.selectedSeat = id; state.friends = []; }
   renderBoard(); updateSelectBar();
@@ -2375,10 +2365,7 @@ $('#refreshStatusBtn').addEventListener('click', async () => {
   const btn = $('#refreshStatusBtn');
   btn.disabled = true;
   await refreshStatus();
-  if (state.selectedSeat) {
-    const info = statusOfSeat(state.selectedSeat);
-    if (info && info.state && info.state !== 'open') { state.selectedSeat = null; state.friends = []; }
-  }
+  if (state.selectedSeat && seatDead(state.selectedSeat)) { state.selectedSeat = null; state.friends = []; }
   renderSeatsView();
   btn.disabled = false;
   toast('현황을 새로 불러왔어요.');
@@ -2388,11 +2375,9 @@ $('#toFriendsBtn').addEventListener('click', async () => {
   if (!state.selectedSeat || !isOpenNow() || !canApplyNew()) return;
   $('#toFriendsBtn').disabled = true;
   await refreshStatus(true);
-  const info = statusOfSeat(state.selectedSeat);
-  if (info && (info.state === 'confirmed' || info.state === 'blocked' || info.state === 'pending')) {
-    const wasPending = info.state === 'pending';
+  if (seatDead(state.selectedSeat)) {
     state.selectedSeat = null; state.friends = [];
-    toast(wasPending ? ('예약대기중입니다. 남은 시간: ' + fmtRemain(remainingMs(info.expiresAt))) : '선택한 좌석이 방금 마감되었어요. 다른 좌석을 골라 주세요.', 3000);
+    toast('선택한 좌석이 방금 마감되었어요. 다른 좌석을 골라 주세요.', 3000);
     renderSeatsView();
     return;
   }
@@ -2426,10 +2411,9 @@ $('#frNextBtn').addEventListener('click', async () => {
   await refreshStatus(true);
   btn.disabled = false;
   const seat = SEAT_BY_ID[state.selectedSeat];
-  const info = seat ? statusOfSeat(seat.id) : null;
   if (!isOpenNow()) { toast('현재 예매 오픈 전(또는 일시 중단) 상태예요. 관리자 오픈 후 이용할 수 있습니다.'); renderStudent(); return; }
-  if (info && (info.state === 'confirmed' || info.state === 'blocked' || info.state === 'pending')) {
-    toast(info.state === 'pending' ? ('예약대기중입니다. 남은 시간: ' + fmtRemain(remainingMs(info.expiresAt))) : '앗, 이 좌석은 방금 마감되었어요. 다른 좌석을 선택해 주세요.', 3000);
+  if (!seat || seatDead(seat.id)) {
+    toast('앗, 이 좌석은 방금 마감되었어요. 다른 좌석을 선택해 주세요.', 3000);
     state.selectedSeat = null; state.friends = [];
     goStep(2);
     return;
@@ -2502,56 +2486,21 @@ setInterval(async () => {
       renderStatusView();
       renderBanners();
       const afterConf = getConfirmed().map((b) => b.bookingId).join(',');
-      if (afterConf && afterConf !== beforeConf) toast('🎉 모든 친구가 동의했어요! 좌석이 확정되었습니다.', 3200);
+      if (afterConf && afterConf !== beforeConf) toast('🎉 모든 친구가 동의했습니다! 좌석이 확정됐어요.', 3600);
     }
   } else if (state.step === 2) {
     const beforeKey = JSON.stringify({ s: state.status && state.status.seats, o: state.status && state.status.isOpen, r: state.status && state.status.reason, n: state.status && state.status.notice });
     await refreshStatus(true);
     const afterKey = JSON.stringify({ s: state.status && state.status.seats, o: state.status && state.status.isOpen, r: state.status && state.status.reason, n: state.status && state.status.notice });
     if (beforeKey !== afterKey && state.step === 2) {
-      if (state.selectedSeat) {
-        const info = statusOfSeat(state.selectedSeat);
-        if (info && info.state && info.state !== 'open') {
-          state.selectedSeat = null; state.friends = [];
-          toast(info.state === 'pending' ? ('선택한 좌석이 방금 예약대기중이 되었어요. 남은 시간: ' + fmtRemain(remainingMs(info.expiresAt))) : '선택한 좌석이 방금 마감되었어요.');
-        }
+      if (state.selectedSeat && seatDead(state.selectedSeat)) {
+        state.selectedSeat = null; state.friends = [];
+        toast('선택한 좌석이 방금 마감되었어요.');
       }
       renderStudent();
     }
   }
 }, 10000);
-
-/* ── 남은 시간 카운트다운(1초) ──────────────────────────── */
-let lastCountdownKick = 0;
-async function handleCountdownExpired() {
-  const now = Date.now();
-  if (now - lastCountdownKick < 1500) return;
-  lastCountdownKick = now;
-  if (state.view === 'student') {
-    await refreshStatus(true);
-    if (state.session) await refreshSession(true);
-    if (state.view === 'student') renderStudent();
-  } else if (state.view === 'teacher' && state.teacher.token && state.teacher.tab === 'seats') {
-    await loadDashboard(true);
-  }
-}
-function tickCountdowns() {
-  const nodes = document.querySelectorAll('.cd[data-exp]');
-  let expiredNow = false;
-  nodes.forEach((el) => {
-    if (!el.getClientRects().length) return;   /* 화면에 보이는 것만 갱신·만료 처리 */
-    const rem = remainingMs(el.dataset.exp);
-    const prefix = el.dataset.prefix || '';
-    if (rem > 0) {
-      el.textContent = prefix + fmtRemain(rem);
-    } else {
-      el.textContent = prefix + '0:00';
-      expiredNow = true;
-    }
-  });
-  if (expiredNow) handleCountdownExpired();
-}
-setInterval(tickCountdowns, 1000);
 
 /* ═══════════════════════════════════════════════════════════
  *  관리자(선생님) 화면
@@ -2805,17 +2754,17 @@ function renderSeatsTab() {
   const B = d.bookings || [];
   const activeB = B.filter((b) => b.status === 'pending' || b.status === 'confirmed');
   const confirmedSeats = new Set(activeB.filter((b) => b.status === 'confirmed').map((b) => b.seatId));
-  const pendingHold = {};
-  activeB.forEach((b) => { if (b.status === 'pending') pendingHold[b.seatId] = b.expiresAt || ''; });
+  const challengers = {};   /* seatId → 도전 중(동의 대기) 팀 수 */
+  activeB.forEach((b) => { if (b.status === 'pending') challengers[b.seatId] = (challengers[b.seatId] || 0) + 1; });
   const confirmedPeople = activeB.filter((b) => b.status === 'confirmed').reduce((a, b) => a + b.members.length, 0);
   const pendingTeams = activeB.filter((b) => b.status === 'pending').length;
-  const pendingSeatCount = Object.keys(pendingHold).filter((s) => !confirmedSeats.has(s)).length;
-  const emptySeats = SEATS.filter((s) => !confirmedSeats.has(s.id) && !blocked.has(s.id) && !pendingHold[s.id]).length;
+  const challengerSeats = Object.keys(challengers).filter((s) => !confirmedSeats.has(s)).length;
+  const emptySeats = SEATS.filter((s) => !confirmedSeats.has(s.id) && !blocked.has(s.id) && !challengers[s.id]).length;
   $('#tStats').innerHTML =
     statCard(confirmedSeats.size + '<small> / 60석</small>', '확정 좌석') +
     statCard(confirmedPeople + '<small> / 200명</small>', '확정 인원') +
-    statCard(String(pendingTeams), '예약대기중 팀') +
-    statCard(String(pendingSeatCount), '예약대기중 좌석') +
+    statCard(String(pendingTeams), '도전 중 팀 (동의 대기)') +
+    statCard(String(challengerSeats), '도전 중 좌석') +
     statCard(String(emptySeats), '빈 좌석') +
     statCard(String(blocked.size), '강제 마감 좌석');
   const canOperate = (ROLE_LEVEL[d.admin.role] || 0) >= ROLE_LEVEL.admin;
@@ -2825,10 +2774,11 @@ function renderSeatsTab() {
   SEATS.forEach((s) => {
     const isConf = confirmedSeats.has(s.id);
     const isBlocked = blocked.has(s.id);
-    const isHeld = !!pendingHold[s.id] && !isConf;
-    const stateName = isConf ? 'confirmed' : isBlocked ? 'blocked' : (isHeld ? 'pending' : 'empty');
+    const rivals = challengers[s.id] || 0;
+    const isChal = rivals > 0 && !isConf && !isBlocked;
+    const stateName = isConf ? 'confirmed' : isBlocked ? 'blocked' : (isChal ? 'pending' : 'empty');
     if (filter === 'confirmed' && !isConf) return;
-    if (filter === 'pending' && !isHeld) return;
+    if (filter === 'pending' && !isChal) return;
     if (filter === 'empty' && stateName !== 'empty') return;
     if (filter === 'blocked' && !isBlocked) return;
     const list = B.filter((b) => b.seatId === s.id && (t.showEnded ? true : (b.status === 'pending' || b.status === 'confirmed')));
@@ -2842,16 +2792,14 @@ function renderSeatsTab() {
     let chips = '';
     if (isConf) chips += '<span class="badge green">확정</span>';
     if (isBlocked) chips += '<span class="badge red">강제 마감</span>';
-    if (isHeld) chips += '<span class="badge amber">예약대기중 <span class="pend-timer cd" data-exp="' + esc(pendingHold[s.id]) + '">' + fmtRemain(remainingMs(pendingHold[s.id])) + '</span></span>';
+    if (isChal) chips += '<span class="badge amber">도전 중 ' + rivals + '팀</span>';
     if (!chips) chips = '<span class="badge gray">신청 가능</span>';
     let bk = '';
     list.forEach((b) => {
-      const expired = b.expiresAt && remainingMs(b.expiresAt) <= 0;
       const stLabel = b.status === 'confirmed' ? '<span class="badge green">확정</span>'
-        : b.status === 'pending' ? ('<span class="badge amber">예약대기중' + (expired ? ' (곧 만료)' : '') + '</span>')
-        : b.status === 'expired' ? '<span class="badge gray">시간 만료</span>'
-        : b.status === 'lost' ? '<span class="badge gray">실패(마감)</span>' : '<span class="badge gray">취소</span>';
-      const timer = (b.status === 'pending' && b.expiresAt) ? ' <span class="pend-timer cd" data-exp="' + esc(b.expiresAt) + '">' + fmtRemain(remainingMs(b.expiresAt)) + '</span>' : '';
+        : b.status === 'pending' ? '<span class="badge amber">동의 대기</span>'
+        : b.status === 'expired' ? '<span class="badge gray">종료</span>'
+        : b.status === 'lost' ? '<span class="badge gray">실패(먼저 마감)</span>' : '<span class="badge gray">취소</span>';
       const cons = b.members.map((id) => {
         const cs = b.consents[id] || 'pending';
         const cl = cs === 'accept' ? 'ok' : cs === 'decline' ? 'no' : 'wait';
@@ -2859,9 +2807,10 @@ function renderSeatsTab() {
         return '<span class="' + cl + '">' + esc(id) + ' ' + ic + '</span>';
       }).join('');
       const ended = (b.status === 'cancelled' || b.status === 'lost' || b.status === 'expired');
-      bk += '<div class="t-bk ' + (b.status === 'confirmed' ? 'confirmed' : '') + (ended ? ' ended' : '') + '">' + stLabel + timer +
+      const when = (b.status === 'confirmed' && b.confirmedAt) ? ' · 확정 ' + esc(fmtTime(b.confirmedAt)) : '';
+      bk += '<div class="t-bk ' + (b.status === 'confirmed' ? 'confirmed' : '') + (ended ? ' ended' : '') + '">' + stLabel +
         ' <span class="ids">' + esc(b.members.join(', ')) + '</span>' +
-        ' <span class="muted">신청자 ' + esc(b.leaderId) + ' · ' + esc(fmtTime(b.createdAt)) + '</span>' +
+        ' <span class="muted">신청자 ' + esc(b.leaderId) + ' · 신청 ' + esc(fmtTime(b.createdAt)) + when + '</span>' +
         ' <span class="cons">' + cons + '</span>' +
         ((canOperate && !ended) ? '<span class="bk-act"><button type="button" class="btn ghost xs" data-t-seat-act="del" data-booking="' + esc(b.bookingId) + '" data-seat="' + esc(s.id) + '">신청 삭제</button></span>' : '') +
       '</div>';
@@ -2898,12 +2847,11 @@ function renderConfigTab() {
   $('#cfgOpenHint').textContent = hint;
   $('#cfgOpenBtn').hidden = !canOperate || open.isOpen;
   $('#cfgCloseBtn').hidden = !canOperate || !open.isOpen;
-  ['#cfgOpenBtn', '#cfgCloseBtn', '#cfgSave', '#cfgNotice', '#cfgOpenAt', '#cfgCloseAt', '#cfgHold'].forEach((sel) => { const el = $(sel); if (el) el.disabled = !canOperate; });
+  ['#cfgOpenBtn', '#cfgCloseBtn', '#cfgSave', '#cfgNotice', '#cfgOpenAt', '#cfgCloseAt'].forEach((sel) => { const el = $(sel); if (el) el.disabled = !canOperate; });
   if (t.fillConfig) {
     $('#cfgNotice').value = cfg.notice || '';
     $('#cfgOpenAt').value = isoToLocalInput(cfg.openAt);
     $('#cfgCloseAt').value = isoToLocalInput(cfg.closeAt);
-    $('#cfgHold').value = cfg.holdMinutes || 3;
     t.fillConfig = false;
   }
   const apiInput = $('#cfgApiUrl');
@@ -3086,7 +3034,7 @@ $('#tSeatList').addEventListener('click', async (e) => {
     toast('신청을 삭제(취소)했습니다.');
     await loadDashboard(true);
   } else if (act === 'reset') {
-    const ok = await confirmDialog(seatId + ' 좌석을 비울까요?', '이 좌석의 확정된 팀과 예약대기중인 신청을 모두 취소 처리합니다.\n학생들에게는 [동의 현황]에 종료 안내가 보입니다.', '확정 취소·비우기', { kind: 'danger-soft', cancelLabel: '닫기' });
+    const ok = await confirmDialog(seatId + ' 좌석을 비울까요?', '이 좌석의 확정된 팀과 동의를 기다리는 신청을 모두 취소 처리합니다.\n학생들에게는 [동의 현황]에 종료 안내가 보입니다.', '확정 취소·비우기', { kind: 'danger-soft', cancelLabel: '닫기' });
     if (!ok) return;
     const res = await api('admin_reset_seat', { token: state.teacher.token, seatId: seatId });
     if (!res.ok) { toast(res.message || '비우지 못했습니다.'); return; }
@@ -3109,15 +3057,10 @@ $('#tSeatList').addEventListener('click', async (e) => {
 
 /* ③ 운영 설정 */
 $('#cfgSave').addEventListener('click', async () => {
-  const holdRaw = Number($('#cfgHold').value);
-  if (!isFinite(holdRaw) || holdRaw !== Math.round(holdRaw) || holdRaw < 1 || holdRaw > 30) {
-    toast('예약대기(홀드) 시간은 1~30분 사이 정수로 정해 주세요.'); return;
-  }
   const patch = {
     notice: $('#cfgNotice').value.trim(),
     openAt: localInputToIso($('#cfgOpenAt').value),
-    closeAt: localInputToIso($('#cfgCloseAt').value),
-    holdMinutes: holdRaw
+    closeAt: localInputToIso($('#cfgCloseAt').value)
   };
   if (patch.openAt && patch.closeAt && Date.parse(patch.openAt) >= Date.parse(patch.closeAt)) {
     toast('오픈 시각은 마감 시각보다 빨라야 해요.'); return;
