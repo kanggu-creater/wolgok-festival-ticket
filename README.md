@@ -17,6 +17,11 @@
 > `월곡제_관리자_계정_난수표.csv`, `월곡제_관리자_계정_난수표.html` (그리고 구글 시트의 `codes`, `admins` 시트).
 > 이 저장소에는 올리지 않았습니다. 공개 저장소·메신저·갤러리에 올리지 마세요.
 
+### 배포 메모 (저장소 관리자용)
+- GitHub Pages 소스는 **`gh-pages` 브랜치 / (root)** 로 켜져 있습니다. (연결된 GitHub App 권한으로는 Pages 설정 API 가 403 이라 `gh-pages` 브랜치를 푸시해 자동 활성화했고, `main` 과 내용이 항상 같습니다.)
+- 수정할 때는 두 브랜치에 함께 올려 주세요: `git push origin main main:gh-pages`
+- 원하면 저장소 `Settings → Pages → Build and deployment → Branch` 를 `main / (root)` 로 바꿔 두어도 됩니다. 그뒤로는 `main` 만 올려도 반영됩니다.
+
 ---
 
 ## 1. 링크만 열어 보기 — 데모 모드
