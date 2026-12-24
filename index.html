@@ -1392,7 +1392,7 @@ function demoUpdateConfig(p) {
     patch.blockedSeats.forEach((s) => { const id = String(s || '').trim().toUpperCase(); if (SEAT_BY_ID[id]) set[id] = true; });
     c.blockedSeats = Object.keys(set).sort();
   }
-  /* holdMinutes 는 없어진 설정 — 요청에 있어도 무시한다 */
+  /* 예전 대기(홀드) 시간 설정은 없어졌다 — 요청에 들어 있어도 무시한다 */
   demoSave();
   return { ok: true, config: demoPublicConfig(c), open: openStateOf(c) };
 }
