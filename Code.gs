@@ -134,7 +134,7 @@ function doGet(e) {
     var p = (e && e.parameter) || {};
     var action = String(p.action || (p.ping ? 'ping' : 'status')).toLowerCase();
     if (action === 'ping') return out_({ ok: true, service: 'wolgok-festival-ticket', now: nowIso_() });
-    if (action === 'status') return out_(apiStatus_());
+    if (action === 'status') return out_(withLock_(function () { return apiStatus_(); }));
     return out_({ ok: true, service: 'wolgok-festival-ticket', message: '이 주소는 예매 화면(index.html)이 사용하는 백엔드입니다. ?action=status 로 상태를 볼 수 있습니다.' });
   } catch (err) {
     return out_({ ok: false, code: 'SERVER_ERROR', message: String(err && err.message ? err.message : err) });
