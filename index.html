@@ -1,0 +1,3289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>월곡제 피크닉 좌석 예매</title>
+<meta name="description" content="월곡중학교 축제 월곡제 피크닉 좌석 예매 — 학번과 고유코드로 로그인하고 친구와 함께 좌석을 신청하세요.">
+<meta name="theme-color" content="#0F5C4D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F5C4D'/%3E%3Cpath d='M14 22h36v8a4 4 0 0 0 0 8v6H14v-6a4 4 0 0 0 0-8z' fill='%23F2E6BE'/%3E%3Cpath d='M38 22v22' stroke='%230F5C4D' stroke-width='2.5' stroke-dasharray='3 3'/%3E%3C/svg%3E">
+<style>
+/* ── 기본 ─────────────────────────────────────────────── */
+:root{
+  --green:#0F5C4D; --green-d:#0A4438; --green-m:#17705E; --green-l:#E4F1EC;
+  --bg:#FAFAF3; --paper:#FFFEFA; --ink:#1E2B27; --muted:#7A8782; --line:#DCE3DD;
+  --yellow:#F2E6BE; --s2:#DCEFE8; --s3:#ECEFE1; --s4:#E5EAE3; --s6:#F2E6BE; --dead:#E4E7E1;
+  --danger:#A23B33; --danger-bg:#FBEAE8; --danger-line:#F0CFCB;
+  --warn:#6B4E0B; --warn-bg:#FFF6DF; --warn-line:#EFD795;
+  --radius:14px; --shadow:0 6px 22px rgba(15,92,77,.08);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.45; font-size:15px;
+  -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+[hidden]{display:none !important}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 72px}
+h1,h2,h3{margin:0;line-height:1.3}
+
+/* ── 상단 바 ──────────────────────────────────────────── */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(255,254,250,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1040px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font-weight:800;font-size:15.5px;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:var(--green);color:#F2E6BE;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.brand-mark svg{width:18px;height:18px;display:block}
+.brand small{font-weight:600;color:var(--muted);font-size:12px;margin-left:2px}
+.topbar-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.demo-badge{font-size:11px;font-weight:700;color:#7a5a12;background:#FBF0CF;border:1px solid #EAD79A;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.who{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+@media (max-width:560px){ .brand small{display:none} .topbar-inner{padding:8px 12px} }
+
+/* ── 버튼/입력 ────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:9px 15px;font-weight:700;font-size:13.5px;border:1px solid transparent;cursor:pointer;transition:background .15s, box-shadow .15s, transform .05s;white-space:nowrap;text-decoration:none;line-height:1.3}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-d)}
+.btn.soft{background:var(--green-l);color:var(--green-d);border-color:#C9E0D7}
+.btn.soft:hover{background:#D8EAE3}
+.btn.ghost{background:#fff;color:#33413D;border-color:var(--line)}
+.btn.ghost:hover{background:#F6F8F3}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.danger-soft{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-line)}
+.btn.big{padding:13px 20px;font-size:16px;width:100%;border-radius:12px}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn.xs{padding:3px 7px;font-size:11.5px;border-radius:7px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.ghost-btn{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#33413D;cursor:pointer;white-space:nowrap}
+.ghost-btn:hover{background:#F6F8F3}
+.input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px;background:#fff;outline:none;transition:border-color .15s, box-shadow .15s}
+.input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,92,77,.12)}
+textarea.input{resize:vertical;line-height:1.5}
+.input.mono{font-family:var(--mono);letter-spacing:.1em;font-weight:700}
+.err{color:var(--danger);background:var(--danger-bg);border:1px solid var(--danger-line);border-radius:10px;padding:9px 12px;font-size:13px;margin:10px 0;font-weight:600}
+.okmsg{color:var(--green-d);background:var(--green-l);border:1px solid #C9E0D7;border-radius:10px;padding:9px 12px;font-size:13px;margin:10px 0;font-weight:600}
+.muted{color:var(--muted)}
+.footnote{font-size:12px;color:var(--muted);margin:14px 0 0;line-height:1.55}
+
+/* ── 단계 바 ──────────────────────────────────────────── */
+.steps{list-style:none;display:flex;align-items:center;margin:2px 0 16px;padding:2px 2px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.steps li{display:flex;align-items:center;gap:6px;color:#98A39D;font-size:13px;font-weight:700;white-space:nowrap;flex:0 0 auto;border-radius:8px;padding:2px 0}
+.steps li .dot{width:26px;height:26px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#98A39D;flex:0 0 auto}
+.steps li:not(:last-child)::after{content:"";display:block;width:30px;height:2px;background:var(--line);margin:0 8px;border-radius:2px}
+.steps li.active{color:var(--green-d)}
+.steps li.active .dot{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 0 4px var(--green-l)}
+.steps li.done{color:var(--green)}
+.steps li.done .dot{background:var(--green-l);border-color:var(--green);color:var(--green-d)}
+.steps li.clickable{cursor:pointer}
+.steps li.clickable:hover .dot{border-color:var(--green)}
+@media (max-width:560px){
+  main{padding:14px 12px 64px}
+  .steps li{font-size:10.5px;gap:3px}
+  .steps li .dot{width:20px;height:20px;font-size:10px}
+  .steps li:not(:last-child)::after{width:6px;margin:0 3px}
+}
+
+/* ── 배너 ─────────────────────────────────────────────── */
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;margin-bottom:14px;font-size:13.5px;font-weight:600;border:1px solid;line-height:1.5}
+.banner .bi{flex:0 0 auto;font-size:16px;line-height:1.35}
+.banner.closed{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.banner.info{background:var(--green-l);border-color:#C9E0D7;color:#15473C}
+.banner.invite{background:#EAF4EE;border-color:#BFDFD0;color:#15473C;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner .banner-sub{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:2px}
+
+/* ── 로그인 ───────────────────────────────────────────── */
+.login-wrap{max-width:470px;margin:20px auto 0}
+.hero-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:28px 24px;box-shadow:var(--shadow)}
+.hero-kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--green);margin-bottom:6px}
+.hero-card h1{font-size:26px;letter-spacing:-.02em;margin-bottom:6px}
+.hero-sub{color:#55625D;font-size:13.5px;margin:0 0 20px;line-height:1.55}
+.field{display:block;margin-bottom:13px}
+.field .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;margin-bottom:6px}
+.field .hint{color:var(--muted);font-weight:500;font-size:12px}
+.input.code{font-family:var(--mono);letter-spacing:.24em;text-transform:uppercase;font-weight:800;font-size:18px}
+.input.sid{font-family:var(--mono);letter-spacing:.18em;font-weight:800;font-size:18px}
+.demo-quick{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+.demo-quick h4{margin:0 0 4px;font-size:12.5px;color:#7a5a12}
+.demo-quick p{margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.5}
+.demo-chips{display:flex;flex-wrap:wrap;gap:6px}
+.demo-chip{border:1px solid #EAD79A;background:#FDF8E7;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#5c4710;display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.35}
+.demo-chip small{font-weight:500;color:#8b7430;font-size:10.5px}
+.demo-chip:hover{background:#FBF0CF}
+.demo-chip code{font-family:var(--mono);letter-spacing:.08em}
+
+/* ── 내 정보 / 초대 ───────────────────────────────────── */
+.me-card{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow);flex-wrap:wrap}
+.avatar{width:46px;height:46px;border-radius:12px;background:var(--green);color:#fff;font-family:var(--mono);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em;flex:0 0 auto}
+.me-txt{display:flex;flex-direction:column;min-width:0}
+.me-txt b{font-size:15.5px}
+.me-txt span{font-size:12.5px;color:var(--muted);font-weight:600}
+.me-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.invite-card{background:var(--paper);border:1.5px solid #BFDFD0;border-left:6px solid var(--green);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+.invite-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.invite-title{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.invite-when{font-size:12px;color:var(--muted);margin-left:auto}
+.invite-seat-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.seat-badge{display:inline-flex;align-items:baseline;gap:5px;font-weight:800;font-size:14px;color:var(--green-d);background:var(--green-l);border:1px solid #C9E0D7;border-radius:10px;padding:3px 10px}
+.seat-badge b{font-family:var(--mono);font-size:18px;letter-spacing:.02em}
+.invite-desc{font-size:14px;color:#3D4B46;margin:4px 0 0}
+.team-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.mchip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.mchip .ic{font-weight:900}
+.mchip.ok{background:#E8F4EE;border-color:#BFDFD0;color:var(--green-d)}
+.mchip.wait{background:#FAF7EC;border-color:#EADFBF;color:#7a6320}
+.mchip.no{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)}
+.mchip.me{box-shadow:0 0 0 2px rgba(15,92,77,.28)}
+.mchip .tag{font-size:10px;font-weight:800;background:rgba(15,92,77,.12);border-radius:5px;padding:0 4px}
+.invite-actions{display:flex;gap:8px;flex-wrap:wrap}
+.section-label{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;margin:20px 0 8px}
+
+/* ── 좌석 배치도 ──────────────────────────────────────── */
+.board-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 18px 12px;box-shadow:var(--shadow)}
+.board-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.board-head h2{font-size:19px;letter-spacing:-.01em}
+.board-meta{font-size:12.5px;color:var(--muted);font-weight:600}
+.board-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:13.5px;font-weight:700;color:#3E4C47;cursor:pointer}
+.filters button.on{background:var(--green);border-color:var(--green);color:#fff}
+.avail-count{font-size:12.5px;color:var(--muted);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#55625D;margin:0 0 6px;padding:10px 2px 8px;border-top:1px solid #EEF1EB;font-weight:600}
+.legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend .sw{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.08);display:inline-block}
+.sw.c2{background:var(--s2)} .sw.c3{background:var(--s3)} .sw.c4{background:var(--s4)} .sw.c6{background:var(--s6)}
+.sw.sel{background:var(--green)} .sw.dead{background:var(--dead)}
+.sw.hold{background:#F7E7B5;border:1.5px solid #D9A93E}
+.lg-cd{font-family:var(--mono);font-weight:800;color:#996415;font-size:11px}
+.legend .dotg{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.stage-wrap{position:relative;height:60px;margin:0 2px 14px;overflow:hidden}
+.stage-arc{position:absolute;left:-4%;right:-4%;top:8px;height:170px;border-radius:50% 50% 0 0 / 100% 100% 0 0;border-top:2px solid #2B6F62;background:linear-gradient(180deg,#EEF3EB 0%, #F8FAF4 40%, var(--paper) 72%)}
+.stage-label{position:absolute;left:50%;top:30px;transform:translateX(-50%);font-size:14.5px;font-weight:800;letter-spacing:.55em;padding-left:.55em;color:#2C6E60}
+.board-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.board-inner{min-width:660px;display:flex;flex-direction:column;gap:12px}
+.row-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;padding:0 2px}
+.row-name{font-weight:800;font-size:13px;color:#26332F}
+.row-cap{font-size:11.5px;color:var(--muted);font-weight:600}
+.seat-grid{display:grid;grid-template-columns:1fr 1fr 1.16fr 1.08fr 1.08fr 1.16fr 1fr 1fr;grid-template-rows:repeat(2,minmax(42px,auto));gap:4px}
+.seat{position:relative;border:1px solid rgba(26,43,38,.10);border-radius:8px;background:#EDF0EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;cursor:pointer;color:#25322E;font-family:inherit;user-select:none;-webkit-user-select:none;transition:box-shadow .12s, background .12s;min-height:0;line-height:1.15}
+.seat.cap2{background:var(--s2)} .seat.cap3{background:var(--s3)} .seat.cap4{background:var(--s4)} .seat.cap6{background:var(--s6)}
+.seat:hover{box-shadow:0 0 0 2px rgba(15,92,77,.4)}
+.seat .cap{font-size:15px;font-weight:800;line-height:1}
+.seat .cap .u{font-size:11px;font-weight:700;margin-left:1px}
+.seat .sid{font-size:10.5px;color:#5B6862;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.seat .wait{font-size:9.5px;font-weight:800;color:var(--green);white-space:nowrap;line-height:1}
+.seat .state-txt{font-size:9px;font-weight:700;color:#3F6B5E;line-height:1;white-space:nowrap}
+.seat.tall .state-txt{font-size:10px}
+.seat .dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.seat .check{position:absolute;top:4px;right:4px;width:17px;height:17px;border-radius:50%;background:#fff;color:var(--green);font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.seat.tall{grid-row:span 2}
+.seat.tall .cap{font-size:21px}
+.seat.tall .cap .u{font-size:12px}
+.seat.tall .sid{font-size:11.5px}
+.seat.tall .wait{font-size:10px}
+.seat.is-dead{background:var(--dead);color:#8D968F;border-color:rgba(26,43,38,.05);cursor:not-allowed}
+.seat.is-dead .cap{font-weight:700;opacity:.65}
+.seat.is-dead .sid{color:#8D968F;font-weight:800;font-size:11.5px}
+.seat.is-dead:hover{box-shadow:none}
+.seat.is-pending{box-shadow:inset 0 0 0 1.5px #D9A93E}
+.seat.is-pending:hover{box-shadow:inset 0 0 0 1.5px #D9A93E, 0 0 0 2px rgba(217,169,62,.35)}
+.seat.is-pending .sid{color:#3F514B}
+.seat.is-pending .wait{color:#996415}
+.seat.is-pending .dot{background:#D9A93E}
+.seat.is-selected{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 4px 14px rgba(15,92,77,.32)}
+.seat.is-selected .sid,.seat.is-selected .wait,.seat.is-selected .state-txt{color:rgba(255,255,255,.93)}
+.seat.is-selected .dot{display:none}
+.seat.is-selected .check{display:flex}
+.seat.is-mine:not(.is-selected){box-shadow:inset 0 0 0 2px var(--green)}
+.seat.is-mine .check{display:flex;background:var(--green);color:#fff}
+.seat.is-mine.is-selected .check{background:#fff;color:var(--green)}
+.seat.is-filtered{display:none}
+.seat.is-locked{cursor:default}
+.seat.is-locked:hover{box-shadow:none}
+.scroll-hint{display:none;text-align:center;font-size:11.5px;color:var(--muted);padding-top:4px;font-weight:600}
+@media (max-width:720px){
+  .scroll-hint{display:block}
+  .board-card{padding:14px 10px 10px;border-radius:16px}
+  .board-inner{min-width:640px}
+}
+.select-bar{position:sticky;bottom:10px;margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 24px rgba(20,40,35,.13);z-index:30}
+.sb-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sb-label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.05em}
+.sb-seat{font-size:16px;font-weight:800}
+.sb-seat small{font-weight:600;color:var(--muted);font-size:12.5px;margin-left:6px}
+.sb-desc{font-size:12px;color:var(--muted);font-weight:600}
+.sb-actions{display:flex;gap:8px;flex-shrink:0}
+@media (max-width:600px){
+  .select-bar{flex-direction:column;align-items:stretch;padding:11px 12px;gap:9px}
+  .sb-actions{justify-content:flex-end}
+  .sb-actions .btn.primary{flex:1}
+}
+
+/* ── 패널(3~5단계) ────────────────────────────────────── */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);max-width:700px;margin:0 auto 14px}
+.panel.wide{max-width:none}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+.kicker{font-size:11.5px;font-weight:800;color:var(--green);letter-spacing:.08em;margin-bottom:2px}
+.panel h2{font-size:20px;letter-spacing:-.01em}
+.panel-desc{color:#55625D;font-size:14px;margin:8px 0 16px;line-height:1.55}
+.panel-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.panel-actions.right{justify-content:flex-end}
+.friend-inputs{display:flex;flex-direction:column;gap:8px}
+.friend-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#FCFDF9;flex-wrap:wrap}
+.friend-idx{font-size:12px;font-weight:800;color:var(--muted);width:46px;flex:0 0 auto}
+.friend-row input{flex:0 0 128px;border:0;border-bottom:1.5px solid var(--line);background:transparent;font-family:var(--mono);font-size:19px;font-weight:800;letter-spacing:.16em;padding:3px 2px;outline:none;text-align:center}
+.friend-row input:focus{border-color:var(--green)}
+.friend-who{font-size:13px;color:#55625D;font-weight:700;margin-left:auto;text-align:right;min-height:18px}
+.friend-who.bad{color:var(--danger)}
+.friend-row.bad{border-color:#E7B6B1;background:#FDF3F2}
+@media (max-width:480px){ .friend-row input{flex:1 1 auto;width:100%;min-width:0} .friend-row{gap:6px 8px} .friend-idx{width:auto} }
+.confirm-grid{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.cf-item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:#FCFDF9}
+.cf-k{flex:0 0 78px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.cf-v{font-size:15px;font-weight:800;min-width:0;flex:1}
+.cf-v .sub{display:block;font-weight:600;font-size:12.5px;color:var(--muted);margin-top:2px}
+.cf-friends{display:flex;flex-direction:column;gap:4px}
+.cf-friends span.f{display:flex;gap:6px;align-items:baseline;font-weight:700}
+.cf-friends span.f small{font-weight:600;color:var(--muted);font-size:12px}
+.warnbox{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn);border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:700;margin:12px 0;line-height:1.5}
+.infobox{background:var(--green-l);border:1px solid #C9E0D7;color:#15473C;border-radius:12px;padding:11px 14px;font-size:13px;margin:12px 0;line-height:1.5}
+
+/* ── 5단계 동의 현황 ──────────────────────────────────── */
+.status-card .badge,.badge{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.badge.amber{background:#FBF0CF;color:#7a5a12;border:1px solid #EAD79A}
+.badge.green{background:#DFF1E8;color:#0F5C4D;border:1px solid #B9DCCD}
+.badge.red{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-line)}
+.badge.gray{background:#EEF0EC;color:#5B6862;border:1px solid #DDE2DA}
+.status-sub{font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.progress{height:8px;border-radius:99px;background:#EEF1EB;overflow:hidden;margin:14px 0 6px}
+.progress .bar{height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.progress-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:10px}
+.team-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.team-list li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;background:#FCFDF9;flex-wrap:wrap}
+.team-list .who{font-family:var(--mono);font-weight:800;letter-spacing:.04em}
+.team-list .who-sub{color:var(--muted);font-size:12px;font-weight:600}
+.team-list .consent{margin-left:auto;font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.consent.ok{background:#DFF1E8;color:#0F5C4D}
+.consent.wait{background:#F4F1E4;color:#7a6320}
+.consent.no{background:var(--danger-bg);color:var(--danger)}
+.consent.owner{background:#E4F1EC;color:#0A4438}
+.confirmed-hero{background:linear-gradient(135deg,#0F5C4D,#1A7765);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.confirmed-hero h3{font-size:19px;margin-bottom:2px}
+.confirmed-hero p{margin:0;opacity:.92;font-size:13px;line-height:1.5}
+.confirmed-hero .big-seat{font-family:var(--mono);font-size:15px;background:rgba(255,255,255,.16);border-radius:8px;padding:1px 7px;margin:0 2px}
+.ended-card{border:1px dashed #CED6CE;background:#FAFBF7;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:13.5px;color:#55625D;line-height:1.55}
+.ended-card .ended-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.status-note{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.55}
+.hold-box{display:flex;align-items:center;gap:14px;background:#FEF7E3;border:1.5px solid #E7C877;border-radius:14px;padding:12px 16px;margin:12px 0}
+.hold-timer{font-family:var(--mono);font-size:30px;font-weight:800;letter-spacing:.04em;color:#7a5a12;line-height:1;flex:0 0 auto}
+.hold-box .hold-t{font-size:12px;font-weight:800;color:#996415;letter-spacing:.03em}
+.hold-box .hold-n{font-size:12.5px;color:#6B5A2B;line-height:1.5;font-weight:600}
+.invite-hold{display:flex;align-items:center;gap:8px;background:#FEF7E3;border:1px solid #E7C877;border-radius:10px;padding:7px 12px;margin:0 0 12px;font-size:12.5px;font-weight:700;color:#6B4E0B;flex-wrap:wrap}
+.invite-hold .hold-timer{font-size:20px;color:#7a5a12}
+.pend-timer{font-family:var(--mono);font-weight:800;color:#996415}
+.empty-card{text-align:center;padding:34px 20px}
+.empty-card .em{font-size:34px;margin-bottom:8px}
+.auto-note{font-size:11.5px;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.auto-note::before{content:"";width:6px;height:6px;border-radius:50%;background:#9AB8AC;display:inline-block}
+
+/* ── 선생님(관리자) 화면 ──────────────────────────────── */
+.t-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.t-head h1{font-size:24px;letter-spacing:-.02em}
+.t-head-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.t-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 14px}
+.t-tabs button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer;color:#3E4C47}
+.t-tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+.t-tabs button:disabled{opacity:.4;cursor:not-allowed}
+.open-state-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:13px 16px;margin-bottom:14px;border:1px solid;flex-wrap:wrap}
+.open-state-card.open{background:#E8F4EE;border-color:#BFDFD0}
+.open-state-card.closed{background:var(--warn-bg);border-color:var(--warn-line)}
+.open-state-card .st-t{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.open-state-card .st-s{font-size:12.5px;color:#55625D;margin-top:2px;font-weight:600}
+.open-state-card .st-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.stat .v{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.stat .v small{font-size:12.5px;font-weight:700;color:var(--muted)}
+.stat .k{font-size:12px;color:var(--muted);font-weight:700;margin-top:1px}
+.t-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.t-row h2{font-size:18px}
+.t-row p{margin:4px 0 0;font-size:12.5px;line-height:1.5}
+.t-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.t-summary{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.t-pill{font-size:12px;font-weight:700;background:#F1F4EE;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:#3E4C47}
+.t-pill.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.t-pill.ok{background:#E8F4EE;border-color:#BFDFD0;color:var(--green-d)}
+.t-filter-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.t-filter-row label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#55625D}
+.t-filter-row select{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:#fff;font-size:13px;font-weight:600}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:560px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid #EEF1EB;text-align:left;white-space:nowrap}
+th{background:#F7F9F4;font-size:12px;color:#55625D;font-weight:800;position:sticky;top:0;z-index:1}
+tbody tr:hover{background:#FAFBF6}
+.code-mono{font-family:var(--mono);font-weight:800;letter-spacing:.14em;font-size:14.5px}
+.note-tag{font-size:10.5px;font-weight:700;color:#7a6320;background:#FAF7EC;border:1px solid #EADFBF;border-radius:6px;padding:1px 5px;margin-left:4px}
+.code-table tr.missing td{color:#A6AEA8}
+.t-import{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#FCFDF9}
+.t-import summary{cursor:pointer;font-weight:800;font-size:13px;color:#3E4C47}
+.t-import p{font-size:12px;margin:8px 0}
+.t-import textarea{margin-bottom:8px}
+.t-import code{font-family:var(--mono);background:#EEF1EB;border-radius:4px;padding:1px 4px;font-size:11.5px}
+.t-seat-list{display:flex;flex-direction:column;gap:8px}
+.t-seat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.t-seat.state-confirmed{border-color:#BFDFD0;background:#F5FBF7}
+.t-seat.state-blocked{background:#F1F3EF}
+.t-seat.state-pending{border-color:#EADFBF;background:#FEFCF4}
+.t-seat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.t-seat-name{font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.t-seat-name .sid-big{font-family:var(--mono);font-size:15px;letter-spacing:.03em}
+.cap-chip{font-size:11px;font-weight:800;background:#EEF1EB;border-radius:6px;padding:1px 6px;color:#55625D}
+.t-seat-actions{display:flex;gap:5px;flex-wrap:wrap}
+.t-bk{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;line-height:1.5}
+.t-bk.confirmed{color:var(--green-d);font-weight:600}
+.t-bk.ended{color:#9AA39C}
+.t-bk .ids{font-weight:800;letter-spacing:.02em}
+.t-bk .cons{display:inline-flex;flex-wrap:wrap;gap:4px}
+.t-bk .cons span{font-size:11px;font-weight:700;border-radius:5px;padding:1px 5px;background:#EEF1EB;color:#55625D}
+.t-bk .cons span.ok{background:#DFF1E8;color:#0F5C4D}
+.t-bk .cons span.no{background:var(--danger-bg);color:var(--danger)}
+.t-bk .cons span.wait{background:#F4F1E4;color:#7a6320}
+.t-bk .bk-act{margin-left:auto}
+.cfg-block{display:flex;flex-direction:column;gap:14px}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cfg-row.col{flex-direction:column;align-items:stretch;gap:6px}
+.cfg-row label.lbl{font-size:13px;font-weight:800;display:flex;flex-direction:column;gap:6px}
+.cfg-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cfg-two label{font-size:13px;font-weight:800;display:flex;flex-direction:column;gap:6px}
+@media (max-width:560px){ .cfg-two{grid-template-columns:1fr} }
+.switch{position:relative;display:inline-block;width:52px;height:30px;flex:0 0 auto;cursor:pointer}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:#C9D1CA;border-radius:99px;transition:.2s}
+.switch span::before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.switch input:checked + span{background:var(--green)}
+.switch input:checked + span::before{transform:translateX(22px)}
+.switch input:focus-visible + span{box-shadow:0 0 0 3px rgba(15,92,77,.25)}
+.secret-line{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#F6F9F4;border:1px dashed #B9DCCD;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}
+.secret-line code{font-family:var(--mono);font-weight:800;letter-spacing:.06em;font-size:14px;background:#fff;border:1px solid #C9E0D7;border-radius:6px;padding:2px 8px}
+
+/* ── 토스트 / 모달 ────────────────────────────────────── */
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1E2B27;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:400;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);line-height:1.45}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,32,28,.48);display:flex;align-items:center;justify-content:center;padding:18px;z-index:300}
+.modal{background:#fff;border-radius:18px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.28)}
+.modal h3{margin:0 0 8px;font-size:17px}
+.modal p{margin:0 0 16px;font-size:14px;color:#4A5753;white-space:pre-line;line-height:1.55}
+.modal .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+/* ── 인쇄용 배부표 (화면에서는 숨김, 인쇄할 때만 표시) ── */
+#printArea{display:none}
+.pr-page{color:#1c2825}
+.pr-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.6pt solid #0F5C4D;padding-bottom:2mm;margin-bottom:2.4mm}
+.pr-title{font-size:12pt;font-weight:800;letter-spacing:-.01em}
+.pr-sub{font-size:10pt;font-weight:700;color:#0F5C4D;margin-top:.6mm}
+.pr-note{font-size:7.6pt;color:#5c6864;text-align:right;line-height:1.4}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm}
+.pr-card{height:16.2mm;display:flex;align-items:center;justify-content:space-between;border:1px dashed #9fb0a9;border-radius:2mm;padding:0 4mm;box-sizing:border-box;overflow:hidden}
+.pr-id{display:flex;flex-direction:column;line-height:1.25}
+.pr-id .cls{font-size:7.8pt;color:#5c6864;font-weight:700}
+.pr-id .num{font-size:10.5pt;font-weight:800}
+.pr-id .sid{font-family:var(--mono);font-size:7.8pt;color:#5c6864;font-weight:700;letter-spacing:.06em}
+.pr-code{font-family:var(--mono);font-size:17pt;font-weight:800;letter-spacing:.14em}
+.pr-foot{margin-top:1.8mm;font-size:7.2pt;color:#7a8782}
+@media print{
+  html,body{background:#fff !important}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  @page{size:A4;margin:9mm}
+  .pr-page{page-break-after:always;break-after:page}
+  .pr-page:last-child{page-break-after:auto;break-after:auto}
+  .pr-card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" id="brandBtn" type="button" aria-label="처음 화면으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 8.2c0-.6.5-1.1 1.1-1.1h15.8c.6 0 1.1.5 1.1 1.1v2.2a2.1 2.1 0 0 0 0 4.2v2.2c0 .6-.5 1.1-1.1 1.1H4.1c-.6 0-1.1-.5-1.1-1.1v-2.2a2.1 2.1 0 0 0 0-4.2V8.2Z" fill="#F2E6BE"/><path d="M14.5 7.6v8.8" stroke="#0F5C4D" stroke-width="1.4" stroke-dasharray="1.6 1.6"/></svg>
+      </span>
+      <span>월곡제 피크닉 좌석</span>
+      <small>월곡중학교</small>
+    </button>
+    <div class="topbar-right">
+      <span class="demo-badge" id="demoBadge" hidden>데모 모드 (구글 시트 연결 전)</span>
+      <span class="who" id="whoBadge" hidden></span>
+      <button class="ghost-btn" id="logoutBtn" type="button" hidden>로그아웃</button>
+      <button class="ghost-btn" id="teacherBtn" type="button">선생님</button>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ 학생 화면 ═══════════ -->
+<main id="studentMain">
+  <nav aria-label="예매 단계">
+    <ol class="steps" id="stepBar">
+      <li data-step="1"><span class="dot">1</span><span class="lbl">로그인</span></li>
+      <li data-step="2"><span class="dot">2</span><span class="lbl">좌석 선택</span></li>
+      <li data-step="3"><span class="dot">3</span><span class="lbl">친구 선택</span></li>
+      <li data-step="4"><span class="dot">4</span><span class="lbl">신청 확인</span></li>
+      <li data-step="5"><span class="dot">5</span><span class="lbl">동의 현황</span></li>
+    </ol>
+  </nav>
+
+  <div id="bannerArea" aria-live="polite"></div>
+
+  <!-- 1단계: 로그인 -->
+  <section id="view-login" class="view">
+    <div id="loginBox" class="login-wrap">
+      <div class="hero-card">
+        <div class="hero-kicker">월곡중학교 축제 · 월곡제</div>
+        <h1>피크닉 좌석 예매</h1>
+        <p class="hero-sub">학번 4자리와 선생님이 나눠 준 <b>고유코드 6자리</b>로 로그인하세요.<br>이름·전화번호 같은 개인정보는 받지 않습니다.</p>
+        <form id="loginForm" autocomplete="off" novalidate>
+          <label class="field" for="loginId">
+            <span class="lab"><span>학번</span><span class="hint">예: 1101 (1학년 1반 1번)</span></span>
+            <input class="input sid" id="loginId" name="loginId" inputmode="numeric" maxlength="4" placeholder="4자리 학번" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field" for="loginCode">
+            <span class="lab"><span>고유코드</span><span class="hint">영문 대문자 + 숫자 6자리</span></span>
+            <input class="input code" id="loginCode" name="loginCode" maxlength="6" placeholder="예: K7M9P2" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </label>
+          <div class="err" id="loginErr" hidden></div>
+          <button type="submit" class="btn primary big" id="loginBtn">로그인</button>
+        </form>
+        <div class="demo-quick" id="demoQuick" hidden>
+          <h4>🧪 데모 체험용 계정 (실제 배포용이 아닙니다)</h4>
+          <p>구글 시트에 연결하기 전 미리보기용입니다. 아래를 누르면 바로 로그인됩니다.</p>
+          <div class="demo-chips" id="demoChips"></div>
+        </div>
+      </div>
+    </div>
+    <div id="profileBox" class="login-wrap" hidden></div>
+  </section>
+
+  <!-- 2단계: 좌석 선택 -->
+  <section id="view-seats" class="view" hidden>
+    <div id="seatNotice"></div>
+    <div class="board-card">
+      <div class="board-head">
+        <h2>피크닉 좌석</h2>
+        <div class="board-meta">총 200명 · 위치 자유 선택</div>
+      </div>
+      <div class="board-tools">
+        <div class="filters" id="seatFilters" role="tablist" aria-label="좌석 종류 필터">
+          <button type="button" data-filter="all" class="on">전체</button>
+          <button type="button" data-filter="2">2인석</button>
+          <button type="button" data-filter="3">3인석</button>
+          <button type="button" data-filter="4">4인석</button>
+          <button type="button" data-filter="6">6인석</button>
+        </div>
+        <div class="avail-count" id="availCount"></div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span class="lg"><span class="sw c2"></span>2인석</span>
+        <span class="lg"><span class="sw c3"></span>3인석</span>
+        <span class="lg"><span class="sw c4"></span>4인석</span>
+        <span class="lg"><span class="sw c6"></span>6인석</span>
+        <span class="lg"><span class="sw sel"></span>내 선택</span>
+        <span class="lg"><span class="sw dead"></span>확정 (마감)</span>
+        <span class="lg"><span class="sw hold"></span>예약대기중 <span class="lg-cd">02:45</span></span>
+        <span class="lg"><span class="dotg"></span>신청 가능</span>
+      </div>
+      <div class="stage-wrap" aria-hidden="true">
+        <div class="stage-arc"></div>
+        <div class="stage-label">무대</div>
+      </div>
+      <div class="board-scroll">
+        <div class="board-inner" id="seatBoard"></div>
+      </div>
+      <div class="scroll-hint">← 좌우로 밀면 전체 좌석을 볼 수 있어요 →</div>
+    </div>
+    <div class="select-bar" id="selectBar">
+      <div class="sb-info">
+        <span class="sb-label">선택한 좌석</span>
+        <span class="sb-seat" id="sbSeat">아직 선택하지 않았어요</span>
+        <span class="sb-desc" id="sbDesc">좌석을 누르면 선택됩니다.</span>
+      </div>
+      <div class="sb-actions">
+        <button type="button" class="btn ghost" id="refreshStatusBtn">현황 새로고침</button>
+        <button type="button" class="btn primary" id="toFriendsBtn" disabled>친구 선택 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3단계: 친구 선택 -->
+  <section id="view-friends" class="view" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">3단계</div>
+          <h2>함께 앉을 친구 선택</h2>
+        </div>
+        <span class="seat-badge" id="frSeatChip"></span>
+      </div>
+      <p class="panel-desc" id="frDesc"></p>
+      <div class="friend-inputs" id="friendInputs"></div>
+      <div class="err" id="frErr" hidden></div>
+      <div class="panel-actions">
+        <button type="button" class="btn ghost" id="frBackBtn">← 좌석 다시 고르기</button>
+        <button type="button" class="btn primary" id="frNextBtn">신청 확인 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4단계: 신청 확인 -->
+  <section id="view-confirm" class="view" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">4단계</div>
+          <h2>신청 확인</h2>
+        </div>
+      </div>
+      <div class="confirm-grid">
+        <div class="cf-item"><span class="cf-k">좌석</span><div class="cf-v" id="cfSeat"></div></div>
+        <div class="cf-item"><span class="cf-k">신청자</span><div class="cf-v" id="cfMe"></div></div>
+        <div class="cf-item"><span class="cf-k">초대할 친구</span><div class="cf-v cf-friends" id="cfFriends"></div></div>
+      </div>
+      <div class="warnbox" id="cfWarn" hidden></div>
+      <div class="infobox" id="cfRule">모든 친구가 동의하면 최종 확정됩니다. 신청하면 좌석이 잠시 '예약대기중'으로 잠기고, 그 시간 안에 친구 전원이 동의하면 즉시 확정됩니다.</div>
+      <div class="err" id="cfErr" hidden></div>
+      <div class="panel-actions">
+        <button type="button" class="btn ghost" id="cfBackBtn">← 친구 다시 고르기</button>
+        <button type="button" class="btn primary" id="cfSubmitBtn">신청하기</button>
+      </div>
+      <p class="footnote">신청한 뒤에는 친구들이 각자 로그인해서 초대를 동의해야 합니다. 확정 전에는 언제든 취소할 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- 5단계: 동의 현황 -->
+  <section id="view-status" class="view" hidden>
+    <div id="statusCards"></div>
+  </section>
+</main>
+
+<!-- ═══════════ 선생님(관리자) 화면 ═══════════ -->
+<main id="teacherMain" hidden>
+  <!-- 관리자 로그인 -->
+  <div id="tLogin" class="login-wrap">
+    <div class="hero-card">
+      <div class="hero-kicker">선생님 · 관리자</div>
+      <h1>관리자 로그인</h1>
+      <p class="hero-sub">관리자 계정 난수표에 있는 <b>관리자 아이디</b>와 <b>비밀번호</b>를 입력하세요.<br>계정은 총괄 관리자가 관리하며, 용도에 따라 권한(총괄·운영·조회)이 다릅니다.</p>
+      <form id="tLoginForm" autocomplete="off" novalidate>
+        <label class="field" for="tAdminId">
+          <span class="lab"><span>관리자 아이디</span><span class="hint">예: WG-XXXXXX</span></span>
+          <input class="input mono" id="tAdminId" maxlength="16" placeholder="WG-XXXXXX" autocomplete="username" autocapitalize="characters" spellcheck="false">
+        </label>
+        <label class="field" for="tAdminPw">
+          <span class="lab"><span>관리자 비밀번호</span><span class="hint">난수표에 적힌 비밀번호</span></span>
+          <input class="input" id="tAdminPw" type="password" maxlength="64" placeholder="비밀번호" autocomplete="current-password">
+        </label>
+        <div class="err" id="tLoginErr" hidden></div>
+        <button type="submit" class="btn primary big" id="tLoginBtn">로그인</button>
+      </form>
+      <div class="demo-quick" id="tDemoQuick" hidden>
+        <h4>🧪 데모 체험용 관리자 계정 (실제 배포용과 무관)</h4>
+        <p>구글 시트에 연결하기 전 미리보기용 임시 계정입니다. 누르면 자동으로 입력됩니다.</p>
+        <div class="demo-chips" id="tDemoChips"></div>
+      </div>
+      <p class="footnote">관리자 화면에서는 고유코드 발급·인쇄, 좌석 현황 확인, 예매 오픈/마감을 할 수 있습니다.</p>
+    </div>
+  </div>
+
+  <!-- 로그인 후 -->
+  <div id="tApp" hidden>
+    <div class="t-head">
+      <div>
+        <div class="kicker">선생님 · 관리자</div>
+        <h1>월곡제 좌석 예매 관리</h1>
+      </div>
+      <div class="t-head-actions">
+        <span class="t-pill" id="tWho"></span>
+        <button type="button" class="btn soft sm" id="tToStudent">학생 화면으로</button>
+        <button type="button" class="btn ghost sm" id="tLogout">관리자 로그아웃</button>
+      </div>
+    </div>
+
+    <div class="open-state-card" id="tOpenCard"></div>
+
+    <nav class="t-tabs" id="tTabs" aria-label="관리 메뉴">
+      <button type="button" data-tab="codes" class="on">① 고유코드 관리</button>
+      <button type="button" data-tab="seats">② 예매·좌석 현황</button>
+      <button type="button" data-tab="config">③ 운영 설정</button>
+      <button type="button" data-tab="admins" id="tTabAdmins">④ 관리자 계정</button>
+    </nav>
+
+    <!-- ① 고유코드 관리 -->
+    <section id="tTab-codes">
+      <div class="panel wide">
+        <div class="t-row">
+          <div>
+            <h2>고유코드 관리</h2>
+            <p class="muted">1~3학년 19개 반 × 28명 = 532명. 이름 없이 학번마다 겹치지 않는 6자리 코드를 발급합니다.<br>코드는 선생님의 비공개 구글 시트에만 저장되며, 공개 화면에는 들어가지 않습니다.</p>
+          </div>
+          <div class="t-actions">
+            <button type="button" class="btn primary" id="tGenKeep">빠진 코드만 생성</button>
+            <button type="button" class="btn ghost" id="tGenReset">전체 새로 생성(초기화)</button>
+            <button type="button" class="btn soft" id="tPrint">인쇄용 배부표</button>
+            <button type="button" class="btn soft" id="tCsv">CSV 다운로드</button>
+          </div>
+        </div>
+        <div class="t-summary" id="tCodeSummary"></div>
+        <div class="t-filter-row">
+          <label>학년 <select id="tGrade"></select></label>
+          <label>반 <select id="tClass"></select></label>
+          <div style="flex:1"></div>
+          <span class="muted" id="tCodeCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="code-table" id="tCodeTable"></table>
+        </div>
+        <details class="t-import">
+          <summary>CSV로 코드 가져오기 (직접 만든 배부표의 코드를 그대로 쓰고 싶을 때)</summary>
+          <p class="muted">CSV 파일 내용을 아래에 붙여넣고 [가져오기]를 누르면, 그 학번의 코드가 입력한 값으로 바뀝니다(적지 않은 학번은 그대로). 형식: <code>학번,학년,반,번호,고유코드</code> 또는 <code>학번,고유코드</code></p>
+          <textarea class="input mono" id="tImportText" rows="5" placeholder="1101,1,1,1,K7M9P2&#10;1102,1,1,2,R4X8WN ..."></textarea>
+          <button type="button" class="btn primary" id="tImportBtn">가져오기</button>
+          <div class="err" id="tImportErr" hidden></div>
+          <div class="okmsg" id="tImportOk" hidden></div>
+        </details>
+        <p class="footnote">※ 고유코드 표와 CSV에는 이름이 없지만, 코드를 아는 사람은 그 학번으로 로그인할 수 있습니다. 학생에게만 나눠 주고 인터넷(공개 저장소·메신저·갤러리)에 올리지 마세요.<br>※ 코드가 유출된 학생이 있으면 표에서 [재발급]을 누르세요. 기존 코드는 즉시 쓸 수 없게 됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ② 예매·좌석 현황 -->
+    <section id="tTab-seats" hidden>
+      <div class="stat-grid" id="tStats"></div>
+      <div class="panel wide">
+        <div class="t-row">
+          <div>
+            <h2>좌석별 신청 현황</h2>
+            <p class="muted">확정된 팀은 초록색으로 표시됩니다. 좌석 여유를 두고 [강제 마감]·[확정 취소]·[신청 삭제]를 할 수 있습니다.</p>
+          </div>
+          <div class="t-actions">
+            <select id="tSeatFilter" class="input" style="width:auto;padding:6px 8px;font-size:13px">
+              <option value="all">전체 60석</option>
+              <option value="confirmed">확정 좌석</option>
+              <option value="pending">예약대기중</option>
+              <option value="empty">빈 좌석</option>
+              <option value="blocked">강제 마감</option>
+            </select>
+            <label class="muted" style="font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="tShowEnded"> 취소·실패 기록도 보기</label>
+            <button type="button" class="btn soft sm" id="tSeatsRefresh">새로고침</button>
+          </div>
+        </div>
+        <div id="tSeatList" class="t-seat-list"></div>
+      </div>
+    </section>
+
+    <!-- ③ 운영 설정 -->
+    <section id="tTab-config" hidden>
+      <div class="panel wide">
+        <h2>운영 설정</h2>
+        <p class="panel-desc" style="margin-top:6px">예매는 처음에 <b>닫힘</b> 상태입니다. 준비가 끝나면 [예매 오픈하기]로 학생들에게 열어 주세요. 닫혀 있는 동안에는 학생 화면에 안내만 보이고 신청·동의는 할 수 없습니다.</p>
+        <div class="cfg-block">
+          <div class="cfg-row">
+            <div>
+              <b>예매 상태</b>
+              <div class="muted" style="font-size:12.5px;margin-top:2px" id="cfgOpenHint"></div>
+            </div>
+            <div class="t-actions">
+              <button type="button" class="btn primary" id="cfgOpenBtn">예매 오픈하기</button>
+              <button type="button" class="btn danger-soft" id="cfgCloseBtn">예매 마감(일시정지)</button>
+            </div>
+          </div>
+          <div class="cfg-row col">
+            <label class="lbl" for="cfgNotice">안내 문구 <span class="muted" style="font-weight:500;font-size:12px">(학생 화면 상단에 표시 · 비워도 됨)</span></label>
+            <input class="input" id="cfgNotice" maxlength="200" placeholder="예: 12월 30일(수) 09:00에 예매가 열립니다. 예매 전에 고유코드를 미리 확인해 두세요.">
+          </div>
+          <div class="cfg-row col">
+            <label class="lbl" for="cfgHold">좌석 예약대기(홀드) 시간 <span class="muted" style="font-weight:500;font-size:12px">(1~30분 · 기본 3분)</span></label>
+            <div class="t-actions">
+              <input class="input" id="cfgHold" type="number" min="1" max="30" step="1" style="width:96px;text-align:center;font-weight:800">
+              <span class="muted" style="font-size:13px;font-weight:700">분 동안 예약대기중으로 잠김</span>
+            </div>
+            <p class="muted" style="font-size:12.5px;margin:0">학생이 [신청하기]를 누른 순간부터 이 시간 동안 좌석이 <b>예약대기중</b>으로 잠기고 다른 팀은 신청할 수 없습니다. 그 안에 친구 전원이 동의하면 즉시 <b>확정</b>, 한 명이라도 거절하거나 시간이 지나면 자동으로 풀립니다.</p>
+          </div>
+          <div class="cfg-two">
+            <label for="cfgOpenAt">자동 오픈 시각 (선택)
+              <input class="input" id="cfgOpenAt" type="datetime-local">
+            </label>
+            <label for="cfgCloseAt">자동 마감 시각 (선택)
+              <input class="input" id="cfgCloseAt" type="datetime-local">
+            </label>
+          </div>
+          <p class="muted" style="font-size:12.5px;margin:0">시각을 비워 두면 [예매 오픈하기]·[예매 마감] 버튼만 따릅니다. 시각을 정하면 그 시각 전/후에는 자동으로 닫힙니다.</p>
+          <div class="t-actions">
+            <button type="button" class="btn primary" id="cfgSave">운영 설정 저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel wide">
+        <h2>Apps Script 연결</h2>
+        <p class="panel-desc" style="margin-top:6px">구글 시트에 붙인 <code>Code.gs</code>를 웹 앱으로 배포한 뒤, 주소(…/exec)를 넣으면 실제 예매가 시작됩니다. 지금은 주소가 비어 있으면 <b>데모 모드</b>로 동작합니다.</p>
+        <div class="t-actions" style="margin-bottom:10px">
+          <input class="input mono" id="cfgApiUrl" type="url" placeholder="https://script.google.com/macros/s/AKfy…/exec" style="flex:1 1 320px;font-size:13px;letter-spacing:.02em">
+        </div>
+        <div class="t-actions">
+          <button type="button" class="btn primary" id="cfgApiSave">연결 저장</button>
+          <button type="button" class="btn soft" id="cfgApiTest">연결 테스트</button>
+          <button type="button" class="btn ghost" id="cfgApiClear">연결 해제 (데모로)</button>
+        </div>
+        <div class="muted" id="cfgApiStatus" style="margin-top:10px;font-size:12.5px;font-weight:600"></div>
+        <p class="footnote">※ 주소는 이 브라우저(localStorage)에만 저장됩니다. 모든 기기에 고정하려면 index.html 안의 <code>API_URL</code> 값을 채워 다시 올리세요.</p>
+      </div>
+
+      <div class="panel wide">
+        <h2>내 비밀번호 변경</h2>
+        <p class="panel-desc" style="margin-top:6px">처음 받은 난수표 비밀번호를 다른 사람이 모르는 비밀로 바꿔 두세요. (영문/숫자/기호 8~64자)</p>
+        <div class="cfg-two" style="margin-bottom:12px">
+          <label>현재 비밀번호
+            <input class="input" id="cfgCurPw" type="password" maxlength="64" autocomplete="current-password">
+          </label>
+          <label>새 비밀번호
+            <input class="input" id="cfgNewPw" type="password" maxlength="64" autocomplete="new-password">
+          </label>
+        </div>
+        <div class="cfg-two" style="margin-bottom:12px">
+          <label>새 비밀번호 한 번 더
+            <input class="input" id="cfgNewPw2" type="password" maxlength="64" autocomplete="new-password">
+          </label>
+        </div>
+        <div class="t-actions">
+          <button type="button" class="btn primary" id="cfgPwSave">비밀번호 변경</button>
+        </div>
+        <div class="err" id="cfgPwErr" hidden></div>
+        <div class="okmsg" id="cfgPwOk" hidden></div>
+      </div>
+
+      <div class="panel wide" id="demoPanel" hidden>
+        <h2>데모 데이터</h2>
+        <p class="panel-desc" style="margin-top:6px">지금은 구글 시트에 연결하기 전 <b>데모 모드</b>입니다. 여기서 한 일은 이 브라우저에만 저장되며 실제 학교 데이터와는 무관합니다.</p>
+        <button type="button" class="btn danger-soft" id="cfgDemoReset">데모 데이터 초기화 (샘플로 되돌리기)</button>
+      </div>
+    </section>
+
+    <!-- ④ 관리자 계정 (총괄 전용) -->
+    <section id="tTab-admins" hidden>
+      <div class="panel wide">
+        <div class="t-row">
+          <div>
+            <h2>관리자 계정</h2>
+            <p class="muted">총괄 관리자만 볼 수 있습니다. 아이디는 <code>WG-XXXXXX</code> 형태이고 비밀번호는 여기서 다시 볼 수 없습니다 — 잊으면 [비밀번호 재발급]으로 새로 받으세요.</p>
+          </div>
+          <div class="t-actions">
+            <button type="button" class="btn primary" id="tAdminAdd">새 관리자 추가</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tAdminTable"></table>
+        </div>
+        <div id="tAdminSecret"></div>
+        <p class="footnote">역할 — <b>master</b> 총괄: 모든 기능 + 관리자 계정 관리 · <b>admin</b> 운영: 예매 오픈/마감·좌석 관리·코드 관리 · <b>staff</b> 조회·재발급: 현황 조회와 고유코드 발급/재발급/인쇄만.<br>※ 계정을 새로 만들면 아이디·비밀번호가 화면에 한 번만 보입니다. 바로 적어 두세요.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+ *  월곡제 피크닉 좌석 예매 — 앱 스크립트
+ *  · 위쪽 API_URL 이 비어 있으면 자동으로 '데모 모드'(이 브라우저에서만 동작)
+ *  · 구글 시트 + Apps Script(Code.gs)를 연결하려면 선생님 화면의
+ *    [운영 설정 → Apps Script 연결]에 웹 앱 주소(…/exec)를 넣거나
+ *    아래 API_URL 상수에 주소를 적어 주세요.
+ * ═══════════════════════════════════════════════════════════════ */
+const API_URL = '';   /* 예: 'https://script.google.com/macros/s/AKfy…/exec'  (비워 두면 데모 모드) */
+
+(() => {
+'use strict';
+
+/* ── 설정 ─────────────────────────────────────────────────── */
+const API_LS_KEY = 'wolgok_ticket_api_url';
+const SESSION_KEY = 'wolgok_ticket_session';      /* sessionStorage: {studentId, code} */
+const TEACHER_KEY = 'wolgok_ticket_teacher';      /* sessionStorage: {token, adminId, role, label} */
+const DEMO_KEY = 'wolgok_ticket_demo_v2';
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   /* 0 O 1 I 제외 */
+const CODE_LEN = 6;
+const COLUMN_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+const SEAT_COLS = [
+  { kind: 'pair', top: '01-1', bottom: '01-2', cap: 2 },
+  { kind: 'pair', top: '02-1', bottom: '02-2', cap: 3 },
+  { kind: 'tall', id: '03', cap: 6 },
+  { kind: 'tall', id: '04', cap: 4 },
+  { kind: 'tall', id: '05', cap: 4 },
+  { kind: 'tall', id: '06', cap: 6 },
+  { kind: 'pair', top: '07-1', bottom: '07-2', cap: 3 },
+  { kind: 'pair', top: '08-1', bottom: '08-2', cap: 2 },
+];
+
+/* 좌석 60개 만들기: 각 열 12좌석, 각 열 40명 */
+const SEATS = [];
+COLUMN_LETTERS.forEach((col) => {
+  SEAT_COLS.forEach((c, ci) => {
+    if (c.kind === 'pair') {
+      SEATS.push({ id: col + c.top, col, cap: c.cap, tall: false, gridCol: ci + 1, gridRow: 1 });
+      SEATS.push({ id: col + c.bottom, col, cap: c.cap, tall: false, gridCol: ci + 1, gridRow: 2 });
+    } else {
+      SEATS.push({ id: col + c.id, col, cap: c.cap, tall: true, gridCol: ci + 1, gridRow: 1 });
+    }
+  });
+});
+const SEAT_BY_ID = {};
+SEATS.forEach((s) => { SEAT_BY_ID[s.id] = s; });
+const TOTAL_CAP = SEATS.reduce((a, s) => a + s.cap, 0);   /* 200 */
+
+/* 학생 532명: 1-1~1-6, 2-1~2-6, 3-1~3-7, 각 반 1~28번 */
+const CLASSES = [];
+for (let g = 1; g <= 3; g++) {
+  const last = g === 3 ? 7 : 6;
+  for (let c = 1; c <= last; c++) CLASSES.push({ grade: g, cls: c });
+}
+const EXPECTED_IDS = [];
+CLASSES.forEach(({ grade, cls }) => {
+  for (let n = 1; n <= 28; n++) EXPECTED_IDS.push(String(grade) + String(cls) + (n < 10 ? '0' + n : String(n)));
+});
+const EXPECTED_SET = new Set(EXPECTED_IDS);
+const ROLE_LEVEL = { staff: 1, admin: 2, master: 3 };
+const ROLE_KO = { master: '총괄 관리자', admin: '운영 관리자', staff: '조회·재발급 담당' };
+
+/* ── 작은 도우미 ──────────────────────────────────────────── */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function studentParts(id) {
+  if (!/^\d{4}$/.test(String(id || ''))) return null;
+  return { id: id, grade: Number(id[0]), cls: Number(id[1]), num: Number(id.slice(2)) };
+}
+function studentLabel(id) {
+  const p = studentParts(id);
+  return p ? p.grade + '학년 ' + p.cls + '반 ' + p.num + '번' : String(id || '');
+}
+function isValidStudentId(id) { return EXPECTED_SET.has(String(id || '')); }
+function seatTitle(seatId) {
+  const s = SEAT_BY_ID[seatId];
+  return s ? seatId + ' · ' + s.cap + '인석 · ' + s.col + '열' : String(seatId || '');
+}
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  try {
+    const now = new Date();
+    const same = d.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }) === now.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' });
+    const t = d.toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
+    if (same) return t;
+    return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' }) + ' ' + t;
+  } catch (e) { return d.toISOString().slice(5, 16).replace('T', ' '); }
+}
+function fmtFull(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  try {
+    return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  } catch (e) { return d.toISOString(); }
+}
+/* datetime-local 값(기기 시간대 기준) ↔ ISO */
+function isoToLocalInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function localInputToIso(v) {
+  if (!v) return '';
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? '' : d.toISOString();
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+/* ── 토스트 / 모달 ────────────────────────────────────────── */
+let toastTimer = null;
+function toast(msg, ms) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600);
+}
+let modalResolver = null;
+function showModal(opts) {
+  const back = $('#modalBackdrop');
+  $('#modalTitle').textContent = opts.title || '';
+  $('#modalBody').textContent = opts.body || '';
+  const act = $('#modalActions');
+  act.innerHTML = '';
+  const actions = opts.actions || [{ label: '확인', value: true, kind: 'primary' }];
+  actions.forEach((a) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + (a.kind || 'ghost');
+    b.textContent = a.label;
+    b.addEventListener('click', () => closeModal(a.value));
+    act.appendChild(b);
+  });
+  back.hidden = false;
+  return new Promise((resolve) => { modalResolver = resolve; });
+}
+function closeModal(value) {
+  $('#modalBackdrop').hidden = true;
+  const r = modalResolver;
+  modalResolver = null;
+  if (r) r(value);
+}
+function confirmDialog(title, body, okLabel, opts) {
+  const o = opts || {};
+  return showModal({
+    title: title, body: body,
+    actions: [
+      { label: o.cancelLabel || '취소', value: false, kind: 'ghost' },
+      { label: okLabel || '확인', value: true, kind: o.kind || 'primary' }
+    ]
+  }).then((v) => v === true);
+}
+function infoDialog(title, body, okLabel) {
+  return showModal({ title: title, body: body, actions: [{ label: okLabel || '확인', value: true, kind: 'primary' }] });
+}
+$('#modalBackdrop').addEventListener('click', (e) => { if (e.target === $('#modalBackdrop')) closeModal(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modalBackdrop').hidden) closeModal(false); });
+
+/* ═══════════════════════════════════════════════════════════
+ *  데모 백엔드 — Code.gs 와 같은 규칙을 이 브라우저 안에서 흉내 냅니다.
+ *  (구글 시트에 연결하기 전 미리보기 전용 · 실제 데이터와 무관)
+ * ═══════════════════════════════════════════════════════════ */
+const DEMO_ADMIN_MASTER = { adminId: 'WG-DEMO1', password: 'demo-2026' };
+const DEMO_ADMIN_STAFF = { adminId: 'WG-DEMO2', password: 'staff-2026' };
+let demoState = null;
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function demoRandomCode(used, rnd) {
+  for (let tries = 0; tries < 100000; tries++) {
+    let s = '';
+    for (let i = 0; i < CODE_LEN; i++) s += CODE_CHARS[Math.floor(rnd() * CODE_CHARS.length)];
+    if (!used[s]) { used[s] = true; return s; }
+  }
+  throw new Error('demo code fail');
+}
+function demoNewBookingId(st) {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  const stamp = pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + '-' + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds());
+  let rnd = '';
+  for (let i = 0; i < 3; i++) rnd += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  st.seq = (st.seq || 0) + 1;
+  return 'B' + stamp + '-' + rnd + st.seq.toString(36).toUpperCase();
+}
+function demoSeed() {
+  const st = {
+    v: 2, seq: 0, codes: {},
+    bookings: [],
+    config: { isOpen: false, openAt: '', closeAt: '', notice: '', blockedSeats: [], holdMinutes: 3 },
+    admins: [
+      { adminId: DEMO_ADMIN_MASTER.adminId, password: DEMO_ADMIN_MASTER.password, role: 'master', label: '데모 총괄 관리자', active: true, updatedAt: '2026-12-24T00:00:00.000Z' },
+      { adminId: DEMO_ADMIN_STAFF.adminId, password: DEMO_ADMIN_STAFF.password, role: 'staff', label: '데모 조회 담당', active: true, updatedAt: '2026-12-24T00:00:00.000Z' }
+    ],
+    tokens: {}
+  };
+  const rnd = mulberry32(0x57A6C0DE);
+  const used = {};
+  EXPECTED_IDS.forEach((id) => {
+    st.codes[id] = { code: demoRandomCode(used, rnd), updatedAt: '2026-12-24T00:00:00.000Z', note: '' };
+  });
+  /* 미리보기용 샘플 신청 (실제 학생 데이터 아님) */
+  const now = Date.now();
+  const mk = (seatId, leaderId, friends, acceptedFriends, status, minAgo) => {
+    const members = [leaderId].concat(friends);
+    const consents = {};
+    members.forEach((id, i) => { consents[id] = i === 0 ? 'accept' : (i <= acceptedFriends ? 'accept' : 'pending'); });
+    const t = new Date(now - minAgo * 60000).toISOString();
+    st.seq += 1;
+    st.bookings.push({ bookingId: 'B1224-00' + st.seq, seatId, cap: SEAT_BY_ID[seatId].cap, leaderId, members, consents, status, createdAt: t, updatedAt: t, expiresAt: '' });
+  };
+  mk('A01-1', '1521', ['1522'], 1, 'confirmed', 400);
+  mk('C03', '2311', ['2312', '2313', '2314', '2315', '2316'], 5, 'confirmed', 420);
+  return st;
+}
+function demoLoad() {
+  if (demoState) return demoState;
+  try {
+    const raw = localStorage.getItem(DEMO_KEY);
+    if (raw) {
+      const st = JSON.parse(raw);
+      if (st && st.codes && st.config && st.bookings) { demoState = st; return st; }
+    }
+  } catch (e) {}
+  demoState = demoSeed();
+  demoSave();
+  return demoState;
+}
+function demoSave() { try { localStorage.setItem(DEMO_KEY, JSON.stringify(demoState)); } catch (e) {} }
+function demoReset() { demoState = demoSeed(); demoSave(); }
+
+function openStateOf(cfg, nowMs) {
+  const now = nowMs || Date.now();
+  const st = { isOpen: false, reason: '', notice: cfg.notice || '', openAt: cfg.openAt || '', closeAt: cfg.closeAt || '', serverNow: new Date(now).toISOString() };
+  if (cfg.isOpen !== true) { st.reason = 'manual'; return st; }
+  const oa = cfg.openAt ? Date.parse(cfg.openAt) : 0;
+  const ca = cfg.closeAt ? Date.parse(cfg.closeAt) : 0;
+  if (oa && now < oa) { st.reason = 'before'; return st; }
+  if (ca && now > ca) { st.reason = 'after'; return st; }
+  st.isOpen = true;
+  return st;
+}
+function closedMessageOf(st) {
+  let base;
+  if (st.reason === 'before') base = '아직 예매 오픈 전입니다. 오픈 시각이 되면 신청할 수 있어요.';
+  else if (st.reason === 'after') base = '예매가 마감되었습니다.';
+  else base = '현재 예매 오픈 전(또는 일시 중단)입니다. 관리자 오픈 후 이용할 수 있습니다.';
+  if (st.notice && base.indexOf(st.notice) < 0) return base + ' (' + st.notice + ')';
+  return base;
+}
+function demoAllAccepted(b) { return b.members.every((id) => b.consents[id] === 'accept'); }
+function demoPublicBooking(b, viewerId) {
+  return {
+    bookingId: b.bookingId, seatId: b.seatId, cap: b.cap, leaderId: b.leaderId,
+    members: b.members.slice(), consents: clone(b.consents), status: b.status,
+    createdAt: b.createdAt, updatedAt: b.updatedAt, expiresAt: b.expiresAt || '',
+    isLeader: b.leaderId === viewerId, myConsent: b.consents[viewerId] || ''
+  };
+}
+function demoHoldMinutes(cfg) {
+  const n = Number(cfg && cfg.holdMinutes);
+  if (!isFinite(n) || n < 1 || n > 30) return 3;
+  return Math.round(n);
+}
+function demoFmtRemain(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return Math.floor(s / 60) + ':' + pad2(s % 60);
+}
+/* 예약대기(pending) 중 expiresAt 이 지난 것을 expired 로 정리 — 서버의 잠금(LockService) 안 처리와 같은 규칙 */
+function demoExpireStale(st, nowMs) {
+  const now = nowMs || Date.now();
+  let changed = 0;
+  st.bookings.forEach((b) => {
+    if (b.status !== 'pending') return;
+    const exp = b.expiresAt ? Date.parse(b.expiresAt) : 0;
+    if (exp && now >= exp) { b.status = 'expired'; b.updatedAt = new Date(now).toISOString(); b.expiresAt = ''; changed += 1; }
+  });
+  return changed;
+}
+function demoPublicConfig(cfg) {
+  return { isOpen: cfg.isOpen === true, openAt: cfg.openAt || '', closeAt: cfg.closeAt || '', notice: cfg.notice || '', blockedSeats: (cfg.blockedSeats || []).slice(), holdMinutes: demoHoldMinutes(cfg) };
+}
+function demoErr(code, message) { return { ok: false, code: code, message: message }; }
+function demoVerify(st, studentId, code) {
+  const id = String(studentId || '').trim();
+  const cd = String(code || '').trim().toUpperCase();
+  const row = st.codes[id];
+  if (!row || !row.code || row.code.toUpperCase() !== cd) return null;
+  return { id: id, info: studentParts(id) };
+}
+
+function demoApiStatus() {
+  const st = demoLoad();
+  const os = openStateOf(st.config);
+  const now = Date.now();
+  if (demoExpireStale(st, now)) demoSave();
+  const blocked = new Set(st.config.blockedSeats || []);
+  const agg = {};
+  SEATS.forEach((s) => { agg[s.id] = { seatId: s.id, state: '', expiresAt: '' }; });
+  st.bookings.forEach((b) => {
+    const a = agg[b.seatId]; if (!a) return;
+    if (b.status === 'confirmed') { a.state = 'confirmed'; a.expiresAt = ''; }
+    else if (b.status === 'pending' && !a.state) { a.state = 'pending'; a.expiresAt = b.expiresAt || ''; }
+  });
+  blocked.forEach((id) => { if (agg[id] && agg[id].state !== 'confirmed') { agg[id].state = 'blocked'; agg[id].expiresAt = ''; } });
+  const seats = Object.keys(agg).map((k) => agg[k]).filter((s) => s.state);
+  return { ok: true, isOpen: os.isOpen, reason: os.reason, openAt: os.openAt, closeAt: os.closeAt, notice: os.notice, holdMinutes: demoHoldMinutes(st.config), serverNow: new Date(now).toISOString(), seats: seats };
+}
+function demoApiLogin(p) {
+  const st = demoLoad();
+  const me = demoVerify(st, p.studentId, p.code);
+  if (!me) return demoErr('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 확인해 주세요.');
+  const now = Date.now();
+  if (demoExpireStale(st, now)) demoSave();
+  const active = []; let lastEnded = null;
+  st.bookings.forEach((b) => {
+    if (b.members.indexOf(me.id) < 0) return;
+    if (b.status === 'pending' || b.status === 'confirmed') active.push(demoPublicBooking(b, me.id));
+    else if (!lastEnded || Date.parse(b.updatedAt) > Date.parse(lastEnded.updatedAt)) lastEnded = demoPublicBooking(b, me.id);
+  });
+  active.sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'confirmed' ? -1 : 1;
+    return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+  });
+  return { ok: true, studentId: me.id, grade: me.info.grade, cls: me.info.cls, num: me.info.num, active: active, lastEnded: lastEnded, holdMinutes: demoHoldMinutes(st.config), open: openStateOf(st.config), serverNow: new Date(now).toISOString() };
+}
+function demoApiApply(p) {
+  const st = demoLoad();
+  const os = openStateOf(st.config);
+  if (!os.isOpen) return demoErr('CLOSED', closedMessageOf(os));
+  const me = demoVerify(st, p.studentId, p.code);
+  if (!me) return demoErr('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 로그인해 주세요.');
+  const nowMs = Date.now();
+  if (demoExpireStale(st, nowMs)) demoSave();
+  const seatId = String(p.seatId || '').trim().toUpperCase();
+  const seat = SEAT_BY_ID[seatId];
+  if (!seat) return demoErr('NO_SEAT', '없는 좌석입니다.');
+  if ((st.config.blockedSeats || []).indexOf(seatId) >= 0) return demoErr('SEAT_BLOCKED', '선생님이 마감한 좌석입니다. 다른 좌석을 선택해 주세요.');
+  const members = Array.isArray(p.members) ? p.members.map((x) => String(x || '').trim()) : [];
+  const B = st.bookings;
+  for (const b of B) {
+    if (b.seatId !== seatId) continue;
+    if (b.status === 'confirmed') return demoErr('SEAT_TAKEN', '이미 확정된 좌석입니다. 다른 좌석을 선택해 주세요.');
+    if (b.status === 'pending') {
+      const remain = Math.max(0, Date.parse(b.expiresAt) - nowMs);
+      const e = demoErr('SEAT_HELD', '예약대기중입니다. 남은 시간: ' + demoFmtRemain(remain));
+      e.remainingMs = remain;
+      return e;
+    }
+  }
+  const busyIds = {};
+  B.forEach((b) => { if (b.status === 'pending' || b.status === 'confirmed') b.members.forEach((id) => { busyIds[id] = b.status; }); });
+  if (busyIds[me.id] === 'confirmed') return demoErr('ALREADY_CONFIRMED', '이미 확정된 좌석이 있습니다. 한 사람은 좌석 1개만 확정할 수 있습니다.');
+  if (busyIds[me.id] === 'pending') return demoErr('ALREADY_ACTIVE', '이미 다른 좌석을 예약대기중입니다. 시간이 지나 풀리거나 신청을 취소한 뒤 다시 신청해 주세요.');
+  if (members.length !== seat.cap - 1) return demoErr('BAD_MEMBERS', '이 좌석은 본인을 빼고 ' + (seat.cap - 1) + '명의 친구 학번을 입력해야 합니다.');
+  const seen = {};
+  for (let i = 0; i < members.length; i++) {
+    const id = members[i];
+    if (id === me.id) return demoErr('SELF_MEMBER', '친구 칸에 본인 학번은 넣을 수 없습니다.');
+    if (!/^\d{4}$/.test(id)) return demoErr('BAD_MEMBER_ID', '친구 학번은 4자리 숫자로 입력해 주세요.');
+    if (seen[id]) return demoErr('DUP_MEMBER', '친구 학번 ' + id + '이(가) 두 번 들어갔습니다.');
+    seen[id] = true;
+    if (!st.codes[id] || !st.codes[id].code) return demoErr('UNKNOWN_MEMBER', '학번 ' + id + '을(를) 찾을 수 없습니다. 학번을 다시 확인해 주세요.');
+  }
+  const busyFriends = members.filter((id) => !!busyIds[id]);
+  if (busyFriends.length) return demoErr('MEMBER_BUSY', '이미 다른 좌석에 예약대기중이거나 확정된 친구가 있습니다: ' + busyFriends.join(', ') + '. 그 친구를 빼고 다시 신청해 주세요.');
+  const holdMin = demoHoldMinutes(st.config);
+  const now = new Date(nowMs).toISOString();
+  const expiresAt = new Date(nowMs + holdMin * 60 * 1000).toISOString();
+  const team = [me.id].concat(members);
+  const consents = {};
+  team.forEach((id, i) => { consents[id] = i === 0 ? 'accept' : 'pending'; });
+  const booking = { bookingId: demoNewBookingId(st), seatId: seatId, cap: seat.cap, leaderId: me.id, members: team, consents: consents, status: 'pending', createdAt: now, updatedAt: now, expiresAt: expiresAt };
+  st.bookings.push(booking);
+  demoSave();
+  return { ok: true, booking: demoPublicBooking(booking, me.id), holdMinutes: holdMin, serverNow: now };
+}
+function demoApiRespond(p) {
+  const st = demoLoad();
+  const os = openStateOf(st.config);
+  if (!os.isOpen) return demoErr('CLOSED', closedMessageOf(os));
+  const me = demoVerify(st, p.studentId, p.code);
+  if (!me) return demoErr('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 로그인해 주세요.');
+  const decision = p.decision === 'accept' ? 'accept' : (p.decision === 'decline' ? 'decline' : '');
+  if (!decision) return demoErr('BAD_REQUEST', 'decision 값이 올바르지 않습니다.');
+  const nowMs = Date.now();
+  if (demoExpireStale(st, nowMs)) demoSave();
+  const B = st.bookings;
+  const target = B.find((b) => b.bookingId === String(p.bookingId || ''));
+  if (!target) return demoErr('NO_BOOKING', '신청을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
+  if (target.members.indexOf(me.id) < 0) return demoErr('NOT_MEMBER', '이 신청의 멤버가 아닙니다.');
+  if (target.leaderId === me.id) return demoErr('LEADER_AUTO', '신청자는 자동으로 동의한 상태입니다.');
+  if (target.status !== 'pending') {
+    const msg = target.status === 'confirmed' ? '이미 확정된 신청입니다.'
+      : (target.status === 'expired' ? '동의 시간이 지나 자동으로 취소된 신청입니다.' : '이미 취소된 신청입니다.');
+    return demoErr('BOOKING_CLOSED', msg);
+  }
+  if (target.consents[me.id] !== 'pending') return demoErr('ALREADY_RESPONDED', '이미 응답한 초대입니다.');
+  const now = new Date(nowMs).toISOString();
+  if (decision === 'decline') {
+    target.consents[me.id] = 'decline';
+    target.status = 'cancelled';
+    target.updatedAt = now;
+    target.expiresAt = '';
+    demoSave();
+    return { ok: true, declined: true, confirmed: false, booking: demoPublicBooking(target, me.id), message: '초대를 거절했습니다. 좌석이 바로 풀려 다른 팀이 신청할 수 있습니다.' };
+  }
+  target.consents[me.id] = 'accept';
+  target.updatedAt = now;
+  if (demoAllAccepted(target)) {
+    target.status = 'confirmed';
+    target.expiresAt = '';
+    demoSave();
+    return { ok: true, confirmed: true, booking: demoPublicBooking(target, me.id), message: '모든 친구가 동의했습니다! 좌석이 확정되었습니다.' };
+  }
+  demoSave();
+  return { ok: true, confirmed: false, booking: demoPublicBooking(target, me.id), message: '동의했습니다. 다른 친구의 동의를 기다리는 중입니다.' };
+}
+function demoApiCancel(p) {
+  const st = demoLoad();
+  const me = demoVerify(st, p.studentId, p.code);
+  if (!me) return demoErr('BAD_LOGIN', '학번 또는 고유코드가 맞지 않습니다. 다시 로그인해 주세요.');
+  const nowMs = Date.now();
+  if (demoExpireStale(st, nowMs)) demoSave();
+  const target = st.bookings.find((b) => b.bookingId === String(p.bookingId || ''));
+  if (!target) return demoErr('NO_BOOKING', '신청을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
+  if (target.leaderId !== me.id) return demoErr('NOT_LEADER', '신청자만 취소할 수 있습니다.');
+  if (target.status === 'confirmed') return demoErr('ALREADY_CONFIRMED', '확정된 좌석은 신청 취소할 수 없습니다. 선생님께 문의해 주세요.');
+  if (target.status !== 'pending') return demoErr('BOOKING_CLOSED', '이미 종료된 신청입니다.');
+  target.status = 'cancelled';
+  target.updatedAt = new Date(nowMs).toISOString();
+  target.expiresAt = '';
+  demoSave();
+  return { ok: true, booking: demoPublicBooking(target, me.id) };
+}
+
+/* 데모 관리자 */
+function demoAuth(p, minRole) {
+  const st = demoLoad();
+  const token = String((p && p.token) || '');
+  const entry = st.tokens[token];
+  if (!entry || entry.exp < Date.now()) return { err: demoErr('BAD_TOKEN', '관리자 로그인이 필요합니다. 다시 로그인해 주세요.') };
+  const admin = (st.admins || []).find((a) => a.adminId === entry.adminId);
+  if (!admin) return { err: demoErr('BAD_TOKEN', '관리자 계정을 찾을 수 없습니다. 다시 로그인해 주세요.') };
+  if (!admin.active) return { err: demoErr('BAD_TOKEN', '사용이 중지된 관리자 계정입니다.') };
+  if ((ROLE_LEVEL[admin.role] || 0) < (ROLE_LEVEL[minRole || 'staff'] || 1)) return { err: demoErr('FORBIDDEN', '이 작업을 할 수 있는 권한이 없습니다.') };
+  return { admin: admin, token: token };
+}
+function demoPublicAdmin(a) { return { adminId: a.adminId, role: a.role, label: a.label, active: a.active, updatedAt: a.updatedAt }; }
+function demoAdminLogin(p) {
+  const st = demoLoad();
+  const adminId = String(p.adminId || '').trim().toUpperCase();
+  const password = String(p.password || '');
+  if (!adminId || !password) return demoErr('BAD_REQUEST', '관리자 아이디와 비밀번호를 모두 입력해 주세요.');
+  const found = (st.admins || []).find((a) => a.adminId.toUpperCase() === adminId);
+  if (!found || found.password !== password) return demoErr('BAD_LOGIN', '관리자 아이디 또는 비밀번호가 맞지 않습니다.');
+  if (!found.active) return demoErr('DISABLED', '사용이 중지된 관리자 계정입니다.');
+  let token = '';
+  for (let i = 0; i < 36; i++) token += '0123456789abcdef'[Math.floor(Math.random() * 16)];
+  st.tokens[token] = { adminId: found.adminId, exp: Date.now() + 12 * 3600 * 1000 };
+  demoSave();
+  return { ok: true, token: token, admin: demoPublicAdmin(found), expiresInSec: 12 * 3600 };
+}
+function demoDashboard(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'staff');
+  if (auth.err) return auth.err;
+  if (demoExpireStale(st, Date.now())) demoSave();
+  const os = openStateOf(st.config);
+  const codes = EXPECTED_IDS.map((id) => {
+    const c = st.codes[id];
+    return { studentId: id, grade: Number(id[0]), cls: Number(id[1]), num: Number(id.slice(2)), code: c ? c.code : '', updatedAt: c ? c.updatedAt : '', note: c ? c.note : '' };
+  });
+  const bookings = st.bookings.map((b) => clone(b)).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+  const res = { ok: true, admin: demoPublicAdmin(auth.admin), role: auth.admin.role, config: demoPublicConfig(st.config), open: os, codes: codes, expected: EXPECTED_IDS, bookings: bookings, serverNow: os.serverNow };
+  if ((ROLE_LEVEL[auth.admin.role] || 0) >= ROLE_LEVEL.master) {
+    res.admins = st.admins.map((a) => ({ adminId: a.adminId, role: a.role, label: a.label, active: a.active, updatedAt: a.updatedAt, hasPassword: !!a.password }));
+  }
+  return res;
+}
+function demoRandomCodeUnique(used) {
+  return demoRandomCode(used, Math.random);
+}
+function demoGenerateCodes(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'staff');
+  if (auth.err) return auth.err;
+  const mode = p.mode === 'reset' ? 'reset' : 'keep';
+  const used = {};
+  if (mode === 'keep') EXPECTED_IDS.forEach((id) => { if (st.codes[id] && st.codes[id].code) used[st.codes[id].code] = true; });
+  const now = new Date().toISOString();
+  let created = 0, kept = 0;
+  EXPECTED_IDS.forEach((id) => {
+    const c = st.codes[id];
+    if (mode === 'keep' && c && c.code) { kept += 1; return; }
+    const hadCode = !!(c && c.code);
+    st.codes[id] = { code: demoRandomCodeUnique(used), updatedAt: now, note: (mode === 'reset' && hadCode) ? '초기화 ' + now.slice(0, 10) : '' };
+    created += 1;
+  });
+  demoSave();
+  return { ok: true, mode: mode, created: created, kept: kept, total: EXPECTED_IDS.length };
+}
+function demoReissueCode(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'staff');
+  if (auth.err) return auth.err;
+  const sid = String(p.studentId || '').trim();
+  if (!EXPECTED_SET.has(sid)) return demoErr('NO_STUDENT', '없는 학번입니다: ' + sid);
+  const used = {};
+  EXPECTED_IDS.forEach((id) => { if (st.codes[id] && st.codes[id].code) used[st.codes[id].code] = true; });
+  const code = demoRandomCodeUnique(used);
+  const now = new Date().toISOString();
+  st.codes[sid] = { code: code, updatedAt: now, note: '재발급 ' + now.slice(0, 10) };
+  demoSave();
+  return { ok: true, studentId: sid, code: code, message: '학번 ' + sid + '의 새 고유코드를 발급했습니다. 기존 코드는 바로 쓸 수 없습니다.' };
+}
+function demoImportCodes(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'staff');
+  if (auth.err) return auth.err;
+  const csv = String(p.csv || '').replace(/^\uFEFF/, '');
+  const lines = csv.split(/\r?\n/);
+  const found = {}; const errors = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const parts = line.split(/[,\t;]/).map((s) => s.trim().replace(/^"|"$/g, ''));
+    let id = parts[0]; let code;
+    if (parts.length >= 5) code = parts[4];
+    else if (parts.length === 2) code = parts[1];
+    else { if (i === 0) continue; errors.push((i + 1) + '번째 줄: 칸 수가 맞지 않습니다'); continue; }
+    if (i === 0 && !/^\d{4}$/.test(id)) continue;
+    id = id.replace(/[^0-9]/g, '');
+    code = String(code || '').trim().toUpperCase();
+    if (!EXPECTED_SET.has(id)) { errors.push((i + 1) + '번째 줄: 없는 학번 ' + parts[0]); continue; }
+    if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(code)) { errors.push((i + 1) + '번째 줄: 고유코드 형식이 아님 (' + code + ')'); continue; }
+    if (found[id]) { errors.push((i + 1) + '번째 줄: 학번 ' + id + ' 중복'); continue; }
+    found[id] = code;
+  }
+  const ids = Object.keys(found);
+  if (!ids.length && !errors.length) return demoErr('EMPTY', '가져올 내용이 없습니다.');
+  if (errors.length) return demoErr('BAD_CSV', 'CSV에 문제가 있어 아무것도 바꾸지 않았습니다: ' + errors.slice(0, 5).join(' / ') + (errors.length > 5 ? ' …' : ''));
+  const owner = {}; let dupMsg = '';
+  EXPECTED_IDS.forEach((sid) => {
+    const code = found[sid] || (st.codes[sid] ? st.codes[sid].code : '');
+    if (!code) return;
+    if (owner[code] && owner[code] !== sid) dupMsg = code + ' (' + owner[code] + ' · ' + sid + ')';
+    owner[code] = sid;
+  });
+  if (dupMsg) return demoErr('BAD_CSV', '다른 학번과 고유코드가 겹칩니다: ' + dupMsg);
+  const now = new Date().toISOString();
+  ids.forEach((sid) => { st.codes[sid] = { code: found[sid], updatedAt: now, note: '가져오기' }; });
+  demoSave();
+  return { ok: true, imported: ids.length, total: EXPECTED_IDS.length };
+}
+function demoUpdateConfig(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'admin');
+  if (auth.err) return auth.err;
+  const patch = (p.patch && typeof p.patch === 'object') ? p.patch : {};
+  const c = st.config;
+  if (Object.prototype.hasOwnProperty.call(patch, 'isOpen')) c.isOpen = !!patch.isOpen;
+  if (Object.prototype.hasOwnProperty.call(patch, 'openAt')) {
+    const v = String(patch.openAt || '').trim();
+    if (v) { const t = Date.parse(v); if (isNaN(t)) return demoErr('BAD_DATE', '오픈 시각 형식이 올바르지 않습니다.'); c.openAt = new Date(t).toISOString(); } else c.openAt = '';
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'closeAt')) {
+    const v = String(patch.closeAt || '').trim();
+    if (v) { const t = Date.parse(v); if (isNaN(t)) return demoErr('BAD_DATE', '마감 시각 형식이 올바르지 않습니다.'); c.closeAt = new Date(t).toISOString(); } else c.closeAt = '';
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'notice')) c.notice = String(patch.notice || '').slice(0, 500);
+  if (Object.prototype.hasOwnProperty.call(patch, 'blockedSeats') && Array.isArray(patch.blockedSeats)) {
+    const set = {};
+    patch.blockedSeats.forEach((s) => { const id = String(s || '').trim().toUpperCase(); if (SEAT_BY_ID[id]) set[id] = true; });
+    c.blockedSeats = Object.keys(set).sort();
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'holdMinutes')) {
+    const hm = Number(patch.holdMinutes);
+    if (!isFinite(hm) || hm !== Math.round(hm) || hm < 1 || hm > 30) return demoErr('BAD_HOLD', '예약대기(홀드) 시간은 1~30분 사이 정수로 정해 주세요.');
+    c.holdMinutes = hm;
+  }
+  demoSave();
+  return { ok: true, config: demoPublicConfig(c), open: openStateOf(c) };
+}
+function demoCancelBooking(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'admin');
+  if (auth.err) return auth.err;
+  const target = st.bookings.find((b) => b.bookingId === String(p.bookingId || '').trim());
+  if (!target) return demoErr('NO_BOOKING', '신청을 찾을 수 없습니다.');
+  if (target.status === 'cancelled') return { ok: true, already: true };
+  target.status = 'cancelled';
+  target.updatedAt = new Date().toISOString();
+  target.expiresAt = '';
+  demoSave();
+  return { ok: true, bookingId: target.bookingId, seatId: target.seatId };
+}
+function demoResetSeat(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'admin');
+  if (auth.err) return auth.err;
+  const seatId = String(p.seatId || '').trim().toUpperCase();
+  if (!SEAT_BY_ID[seatId]) return demoErr('NO_SEAT', '없는 좌석입니다: ' + seatId);
+  const nowMs = Date.now();
+  if (demoExpireStale(st, nowMs)) demoSave();
+  const now = new Date(nowMs).toISOString();
+  let cleared = 0;
+  st.bookings.forEach((b) => {
+    if (b.seatId === seatId && (b.status === 'pending' || b.status === 'confirmed')) { b.status = 'cancelled'; b.updatedAt = now; b.expiresAt = ''; cleared += 1; }
+  });
+  demoSave();
+  return { ok: true, seatId: seatId, cleared: cleared };
+}
+function demoBlockSeat(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'admin');
+  if (auth.err) return auth.err;
+  const seatId = String(p.seatId || '').trim().toUpperCase();
+  if (!SEAT_BY_ID[seatId]) return demoErr('NO_SEAT', '없는 좌석입니다: ' + seatId);
+  const want = !!p.blocked;
+  const list = (st.config.blockedSeats || []).slice();
+  if (demoExpireStale(st, Date.now())) demoSave();
+  if (want) {
+    if (st.bookings.some((b) => b.seatId === seatId && b.status === 'confirmed')) return demoErr('SEAT_CONFIRMED', '확정된 팀이 있어 강제 마감할 수 없습니다. 먼저 [확정 취소]를 해 주세요.');
+    if (list.indexOf(seatId) < 0) list.push(seatId);
+    const now = new Date().toISOString();
+    st.bookings.forEach((b) => { if (b.seatId === seatId && b.status === 'pending') { b.status = 'cancelled'; b.updatedAt = now; b.expiresAt = ''; } });
+  } else {
+    const idx = list.indexOf(seatId); if (idx >= 0) list.splice(idx, 1);
+  }
+  st.config.blockedSeats = list.sort();
+  demoSave();
+  return { ok: true, config: demoPublicConfig(st.config) };
+}
+function demoChangePassword(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'staff');
+  if (auth.err) return auth.err;
+  if (auth.admin.password !== String(p.currentPassword || '')) return demoErr('BAD_PASSWORD', '현재 비밀번호가 맞지 않습니다.');
+  const next = String(p.newPassword || '').trim();
+  if (!/^[A-Za-z0-9!@#$%^&*()_\-+=.]{8,64}$/.test(next)) return demoErr('BAD_PASSWORD_FORMAT', '새 비밀번호는 영문/숫자/기호 8~64자로 정해 주세요.');
+  auth.admin.password = next;
+  auth.admin.updatedAt = new Date().toISOString();
+  demoSave();
+  return { ok: true, message: '비밀번호를 바꿨습니다.' };
+}
+function demoRandomPassword(len) {
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (let tries = 0; tries < 100; tries++) {
+    let s = '', u = false, l = false, d = false;
+    for (let i = 0; i < len; i++) {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      s += ch;
+      if (ch >= 'A' && ch <= 'Z') u = true; else if (ch >= 'a' && ch <= 'z') l = true; else d = true;
+    }
+    if (u && l && d) return s;
+  }
+  return 'Aa1' + Math.random().toString(36).slice(2, len + 4);
+}
+function demoNewAdminId(st) {
+  for (let tries = 0; tries < 10000; tries++) {
+    let s = 'WG-';
+    for (let i = 0; i < CODE_LEN; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+    if (!st.admins.some((a) => a.adminId.toUpperCase() === s)) return s;
+  }
+  throw new Error('demo admin id fail');
+}
+function demoCreateAdmin(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'master');
+  if (auth.err) return auth.err;
+  const role = String(p.role || 'staff').toLowerCase();
+  if (!ROLE_LEVEL[role]) return demoErr('BAD_ROLE', '역할은 master / admin / staff 중 하나입니다.');
+  const label = String(p.label || '').trim().slice(0, 40) || ('관리자 ' + role);
+  const adminId = demoNewAdminId(st);
+  const password = demoRandomPassword(10);
+  st.admins.push({ adminId: adminId, password: password, role: role, label: label, active: true, updatedAt: new Date().toISOString() });
+  demoSave();
+  return { ok: true, adminId: adminId, password: password, role: role, label: label };
+}
+function demoResetPassword(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'master');
+  if (auth.err) return auth.err;
+  const target = st.admins.find((a) => a.adminId.toUpperCase() === String(p.adminId || '').trim().toUpperCase());
+  if (!target) return demoErr('NO_ADMIN', '관리자 계정을 찾을 수 없습니다.');
+  const pw = demoRandomPassword(10);
+  target.password = pw; target.updatedAt = new Date().toISOString();
+  demoSave();
+  return { ok: true, adminId: target.adminId, password: pw };
+}
+function demoSetActive(p) {
+  const st = demoLoad();
+  const auth = demoAuth(p, 'master');
+  if (auth.err) return auth.err;
+  const target = st.admins.find((a) => a.adminId.toUpperCase() === String(p.adminId || '').trim().toUpperCase());
+  if (!target) return demoErr('NO_ADMIN', '관리자 계정을 찾을 수 없습니다.');
+  const want = !!p.active;
+  if (!want && target.adminId === auth.admin.adminId) return demoErr('SELF_DISABLE', '지금 로그인한 본인 계정은 사용 중지할 수 없습니다.');
+  const activeMasters = st.admins.filter((a) => a.active && a.role === 'master').length;
+  if (!want && target.role === 'master' && target.active && activeMasters <= 1) return demoErr('LAST_MASTER', '마지막 총괄 관리자 계정은 사용 중지할 수 없습니다.');
+  target.active = want; target.updatedAt = new Date().toISOString();
+  demoSave();
+  return { ok: true, adminId: target.adminId, active: target.active };
+}
+function demoAdminLogout(p) {
+  const st = demoLoad();
+  if (p && p.token) { delete st.tokens[p.token]; demoSave(); }
+  return { ok: true };
+}
+
+async function demoDispatch(action, p) {
+  switch (action) {
+    case '__reset': demoReset(); return { ok: true };
+    case 'status': return demoApiStatus();
+    case 'login': return demoApiLogin(p);
+    case 'apply': return demoApiApply(p);
+    case 'respond': return demoApiRespond(p);
+    case 'cancel': return demoApiCancel(p);
+    case 'admin_login': return demoAdminLogin(p);
+    case 'admin_logout': return demoAdminLogout(p);
+    case 'admin_dashboard': return demoDashboard(p);
+    case 'admin_generate_codes': return demoGenerateCodes(p);
+    case 'admin_reissue_code': return demoReissueCode(p);
+    case 'admin_import_codes': return demoImportCodes(p);
+    case 'admin_update_config': return demoUpdateConfig(p);
+    case 'admin_cancel_booking': return demoCancelBooking(p);
+    case 'admin_reset_seat': return demoResetSeat(p);
+    case 'admin_block_seat': return demoBlockSeat(p);
+    case 'admin_change_password': return demoChangePassword(p);
+    case 'admin_create_admin': return demoCreateAdmin(p);
+    case 'admin_reset_password': return demoResetPassword(p);
+    case 'admin_set_active': return demoSetActive(p);
+    default: return demoErr('NO_ACTION', '알 수 없는 요청입니다: ' + action);
+  }
+}
+
+/* ── 실제 서버/데모 공통 호출 ─────────────────────────────── */
+function getApiUrl() {
+  let u = '';
+  try { u = localStorage.getItem(API_LS_KEY) || ''; } catch (e) {}
+  u = String(u || '').trim();
+  if (u) return u;
+  return String(API_URL || '').trim();
+}
+function isDemo() { return !getApiUrl(); }
+
+async function api(action, payload) {
+  if (isDemo()) {
+    try { return await demoDispatch(action, payload || {}); }
+    catch (e) { console.error(e); return { ok: false, code: 'DEMO_ERR', message: '데모 처리 중 오류: ' + (e && e.message ? e.message : e) }; }
+  }
+  const url = getApiUrl();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST', redirect: 'follow', signal: ctrl.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+    });
+    const txt = await res.text();
+    try { return JSON.parse(txt); }
+    catch (e) { return { ok: false, code: 'BAD_RESPONSE', message: '서버 응답을 읽을 수 없습니다. 웹 앱 주소와 배포 설정(모든 사용자)을 확인해 주세요.' }; }
+  } catch (err) {
+    return { ok: false, code: 'NETWORK', message: '서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.' };
+  } finally { clearTimeout(timer); }
+}
+
+/* 연결 테스트: 입력한 주소로 status 를 한 번 불러 본다 */
+async function testApiUrl(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST', redirect: 'follow', signal: ctrl.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'status' })
+    });
+    const txt = await res.text();
+    const j = JSON.parse(txt);
+    if (!j || j.ok !== true) return { ok: false, message: '응답은 왔지만 예매 서버 형식이 아닙니다.' };
+    return { ok: true, status: j };
+  } catch (e) {
+    return { ok: false, message: '주소에 연결하지 못했거나 응답을 읽지 못했습니다. (배포 → 웹 앱 · 액세스: 모든 사용자 확인)' };
+  } finally { clearTimeout(timer); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+ *  앱 상태 · 학생 화면 (1~5단계)
+ * ═══════════════════════════════════════════════════════════ */
+const state = {
+  view: 'student',              /* 'student' | 'teacher' */
+  step: 1,
+  session: null,                /* {studentId, code} */
+  me: null,                     /* login 응답 */
+  status: null,                 /* status 응답 */
+  seatFilter: 'all',
+  selectedSeat: null,
+  friends: [],
+  dismissedEnded: {},
+  clockSkew: 0,                 /* 서버 시각 - 이 기기 시각 (ms) */
+  teacher: {
+    token: null, admin: null, data: null, tab: 'codes',
+    grade: 'all', cls: 'all', seatFilter: 'all', showEnded: false,
+    fillConfig: false
+  }
+};
+
+/* ── 세션 ─────────────────────────────────────────────────── */
+function saveSession() {
+  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(state.session)); } catch (e) {}
+}
+function clearSession() {
+  state.session = null; state.me = null; state.selectedSeat = null; state.friends = [];
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+}
+function meActive() { return (state.me && Array.isArray(state.me.active)) ? state.me.active : []; }
+function getInvites() { return meActive().filter((b) => b.status === 'pending' && !b.isLeader && b.myConsent === 'pending'); }
+function getLedPending() { return meActive().filter((b) => b.status === 'pending' && b.isLeader); }
+function getConfirmed() { return meActive().filter((b) => b.status === 'confirmed'); }
+function getJoinedPending() { return meActive().filter((b) => b.status === 'pending' && !b.isLeader && b.myConsent === 'accept'); }
+function canApplyNew() { return !!state.session && meActive().length === 0; }
+function openInfo() {
+  if (state.status && typeof state.status.isOpen === 'boolean') {
+    return { isOpen: state.status.isOpen, reason: state.status.reason, notice: state.status.notice || '', openAt: state.status.openAt || '', closeAt: state.status.closeAt || '' };
+  }
+  if (state.me && state.me.open) return state.me.open;
+  return { isOpen: false, reason: 'manual', notice: '', openAt: '', closeAt: '' };
+}
+function isOpenNow() { return !!openInfo().isOpen; }
+function statusOfSeat(seatId) {
+  const list = (state.status && state.status.seats) || [];
+  for (let i = 0; i < list.length; i++) if (list[i].seatId === seatId) return list[i];
+  return null;
+}
+function seatStateOf(seatId) { const i = statusOfSeat(seatId); return i && i.state ? i.state : 'open'; }
+function serverNowMs() { return Date.now() + (state.clockSkew || 0); }
+function remainingMs(expiresAt) {
+  if (!expiresAt) return 0;
+  const t = Date.parse(expiresAt);
+  return isNaN(t) ? 0 : t - serverNowMs();
+}
+function fmtRemain(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return Math.floor(s / 60) + ':' + pad2(s % 60);
+}
+function holdMinLabel() {
+  const hm = (state.status && state.status.holdMinutes) || (state.me && state.me.holdMinutes) || 3;
+  return hm + '분';
+}
+function mySeatRole(seatId) {
+  if (getConfirmed().some((b) => b.seatId === seatId)) return 'confirmed';
+  if (getLedPending().some((b) => b.seatId === seatId)) return 'applied';
+  if (getInvites().some((b) => b.seatId === seatId)) return 'invited';
+  return '';
+}
+function landingStep() {
+  if (!state.me) return 1;
+  if (getInvites().length) return 1;
+  if (getLedPending().length) return 5;
+  if (getConfirmed().length) return 5;
+  if (getJoinedPending().length) return 5;
+  return 2;
+}
+function canClickStep(n) {
+  if (n === 1) return true;
+  if (!state.session) return false;
+  if (n === 2) return true;
+  if (n === 3) return !!(state.selectedSeat && SEAT_BY_ID[state.selectedSeat]);
+  if (n === 4) {
+    if (!state.selectedSeat) return false;
+    const seat = SEAT_BY_ID[state.selectedSeat];
+    return !!seat && state.friends.length === seat.cap - 1 && state.friends.every((f) => /^\d{4}$/.test(f));
+  }
+  if (n === 5) return meActive().length > 0;
+  return false;
+}
+
+async function refreshStatus(silent) {
+  const res = await api('status');
+  if (res && res.ok) {
+    state.status = res;
+    if (res.serverNow) {
+      const skew = Date.parse(res.serverNow) - Date.now();
+      if (!isNaN(skew) && Math.abs(skew) < 3600 * 1000) state.clockSkew = skew;
+    }
+  } else if (!silent) toast((res && res.message) || '현황을 불러오지 못했어요.');
+  return res;
+}
+
+async function refreshSession(silent) {
+  if (!state.session) return null;
+  const res = await api('login', { studentId: state.session.studentId, code: state.session.code });
+  if (res && res.ok) {
+    state.me = res;
+    state.session.studentId = res.studentId;
+    saveSession();
+    return res;
+  }
+  if (res && res.code === 'BAD_LOGIN') {
+    clearSession();
+    if (!silent) toast('로그인이 풀렸어요. 다시 로그인해 주세요.');
+    if (state.view === 'student') goStep(1);
+  }
+  return res;
+}
+
+/* ── 화면 전환/상단 바 ───────────────────────────────────── */
+function renderTopbar() {
+  $('#demoBadge').hidden = !isDemo();
+  const inTeacher = state.view === 'teacher';
+  $('#teacherBtn').hidden = inTeacher;
+  if (inTeacher) {
+    $('#whoBadge').hidden = true;
+    $('#logoutBtn').hidden = true;
+  } else {
+    const logged = !!state.session && !!state.me;
+    $('#whoBadge').hidden = !logged;
+    $('#logoutBtn').hidden = !logged;
+    if (logged) $('#whoBadge').textContent = state.me.studentId + ' · ' + studentLabel(state.me.studentId);
+  }
+}
+
+function renderStepBar() {
+  const step = state.step;
+  const done = {};
+  if (state.session) {
+    done[1] = true;
+    done[2] = !!state.selectedSeat || meActive().length > 0;
+    done[3] = step > 3;
+    done[4] = step > 4;
+  }
+  $$('#stepBar li').forEach((li) => {
+    const n = Number(li.dataset.step);
+    li.classList.toggle('active', n === step);
+    li.classList.toggle('done', !!done[n] && n !== step);
+    li.classList.toggle('clickable', canClickStep(n));
+  });
+}
+
+function renderBanners() {
+  let html = '';
+  const oi = openInfo();
+  if (!oi.isOpen) {
+    let sub = '';
+    if (oi.reason === 'before' && oi.openAt) sub = fmtFull(oi.openAt) + '에 열립니다.';
+    else if (oi.reason === 'after' && oi.closeAt) sub = fmtFull(oi.closeAt) + '에 마감되었습니다.';
+    if (oi.notice) sub = (sub ? sub + ' ' : '') + oi.notice;
+    html += '<div class="banner closed" role="status"><span class="bi">⏸</span><div>현재 예매 오픈 전(또는 일시 중단)입니다. 관리자 오픈 후 이용할 수 있습니다.' + (sub ? '<span class="banner-sub">' + esc(sub) + '</span>' : '') + '</div></div>';
+  }
+  if (state.session && state.step !== 1) {
+    const inv = getInvites();
+    if (inv.length) {
+      html += '<div class="banner invite" role="status"><div><span class="bi">📨</span> <b>받은 초대 ' + inv.length + '건</b>이 있어요. 확인하고 동의해 주세요.</div><button type="button" class="btn primary sm" data-goto="1">초대 확인하기</button></div>';
+    }
+  }
+  /* 활동 중인 신청이 없는데 최근에 끝난 신청(만료·취소·거절)이 있으면 한 줄 안내 */
+  if (state.session && state.me && meActive().length === 0) {
+    const le = state.me.lastEnded;
+    if (le && le.seatId && !state.dismissedEnded[le.bookingId]) {
+      const age = Date.now() - Date.parse(le.updatedAt);
+      if (!isNaN(age) && age < 72 * 3600 * 1000) {
+        let text;
+        if (le.status === 'expired') text = le.seatId + ' 좌석은 동의 시간이 지나 자동으로 취소되었어요. 다른 좌석을 다시 골라 보세요.';
+        else if (le.status === 'lost') text = le.seatId + ' 좌석은 아쉽게 먼저 마감되었어요.';
+        else text = le.seatId + ' 좌석 신청이 취소되었어요. 친구가 거절했거나 신청이 취소되어 좌석이 풀렸어요.';
+        html += '<div class="banner info" role="status"><span class="bi">ℹ️</span><div style="flex:1">' + esc(text) + '<span class="banner-sub">' + esc(fmtTime(le.updatedAt)) + '</span></div><button type="button" class="btn ghost sm" data-ended-dismiss="' + esc(le.bookingId) + '">확인</button></div>';
+      }
+    }
+  }
+  $('#bannerArea').innerHTML = html;
+}
+
+function renderStudent() {
+  renderTopbar();
+  const step = state.step;
+  /* 다른 단계의 화면 내용은 비워 둔다 (숨어 있는 옛 카운트다운·초대 카드가 남지 않게) */
+  if (step !== 5) { const sc = $('#statusCards'); if (sc && sc.firstChild) sc.innerHTML = ''; }
+  if (step !== 1) { const pb = $('#profileBox'); if (pb && pb.firstChild) pb.innerHTML = ''; }
+  $('#view-login').hidden = step !== 1;
+  $('#view-seats').hidden = step !== 2;
+  $('#view-friends').hidden = step !== 3;
+  $('#view-confirm').hidden = step !== 4;
+  $('#view-status').hidden = step !== 5;
+  renderStepBar();
+  renderBanners();
+  if (step === 1) renderLoginView();
+  else if (step === 2) renderSeatsView();
+  else if (step === 3) renderFriendsView();
+  else if (step === 4) renderConfirmView();
+  else if (step === 5) renderStatusView();
+}
+
+function render() {
+  if (state.view === 'teacher') {
+    renderTopbar();
+    $('#studentMain').hidden = true;
+    $('#teacherMain').hidden = false;
+    renderTeacher();
+  } else {
+    $('#studentMain').hidden = false;
+    $('#teacherMain').hidden = true;
+    renderStudent();
+  }
+}
+
+function goStep(n) {
+  if (state.view !== 'student') state.view = 'student';
+  try { if (location.hash === '#teacher') history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (n !== 1 && !state.session) n = 1;
+  state.step = n;
+  render();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+}
+
+/* ── 1단계: 로그인 / 내 정보 / 받은 초대 ──────────────────── */
+function showLoginError(msg) {
+  const el = $('#loginErr');
+  el.textContent = msg || '';
+  el.hidden = !msg;
+}
+function hideLoginError() { $('#loginErr').hidden = true; }
+
+function renderLoginView() {
+  const logged = !!state.session && !!state.me;
+  $('#loginBox').hidden = logged;
+  $('#profileBox').hidden = !logged;
+  if (!logged) {
+    $('#demoQuick').hidden = !isDemo();
+    if (isDemo()) renderDemoChips();
+    return;
+  }
+  const me = state.me;
+  const invites = getInvites();
+  const joined = getJoinedPending();
+  const conf = getConfirmed();
+  let html = '<div class="me-card">' +
+    '<div class="avatar">' + esc(me.studentId) + '</div>' +
+    '<div class="me-txt"><b>' + esc(studentLabel(me.studentId)) + '</b><span>학번 ' + esc(me.studentId) + ' · 로그인됨</span></div>' +
+    '<div class="me-actions">' +
+      (canApplyNew() ? '<button type="button" class="btn soft sm" data-goto="2">좌석 선택 →</button>' : '') +
+      (meActive().length ? '<button type="button" class="btn ghost sm" data-goto="5">동의 현황 보기</button>' : '') +
+    '</div></div>';
+  if (invites.length) {
+    html += '<div class="section-label">📨 나에게 온 초대 · ' + invites.length + '건</div>';
+    html += invites.map(inviteCardHtml).join('');
+  } else if (state.step === 1) {
+    html += '<div class="panel"><div class="empty-card" style="padding:22px 16px"><div class="em" style="font-size:26px">📭</div><b>받은 초대가 없어요</b><p class="muted" style="margin:6px 0 0;font-size:13px">친구가 좌석을 신청할 때 내 학번을 넣으면 여기에 초대가 나타납니다.</p></div></div>';
+  }
+  if (joined.length) {
+    html += '<div class="section-label">⏳ 동의를 마친 팀 · 친구를 기다리는 중</div>';
+    html += joined.map(joinedMiniCardHtml).join('');
+  }
+  if (conf.length) {
+    html += '<div class="section-label">✅ 확정된 좌석</div>';
+    html += conf.map(confirmedMiniCardHtml).join('');
+  }
+  $('#profileBox').innerHTML = html;
+}
+
+function consentSummaryChips(b, viewerId) {
+  return b.members.map((id) => {
+    const st = b.consents[id] || 'pending';
+    const cls = st === 'accept' ? 'ok' : (st === 'decline' ? 'no' : 'wait');
+    const ic = st === 'accept' ? '✓' : (st === 'decline' ? '✕' : '…');
+    let extra = '';
+    if (id === b.leaderId) extra += ' <span class="tag">신청자</span>';
+    if (id === viewerId) extra += ' <span class="tag">나</span>';
+    return '<span class="mchip ' + cls + (id === viewerId ? ' me' : '') + '"><span class="ic">' + ic + '</span>' + esc(id) + extra + '</span>';
+  }).join('');
+}
+
+function inviteCardHtml(inv) {
+  const seat = SEAT_BY_ID[inv.seatId] || { cap: inv.cap, col: '?' };
+  const accepted = inv.members.filter((id) => inv.consents[id] === 'accept').length;
+  const open = isOpenNow();
+  const alreadyConfirmed = getConfirmed().length > 0;
+  const rem = remainingMs(inv.expiresAt);
+  const held = rem > 0;
+  let note = '';
+  if (!open) note = '예매가 열린 뒤에 동의할 수 있어요.';
+  else if (alreadyConfirmed) note = '이미 다른 좌석이 확정되어 있어 이 초대는 받을 수 없어요. 거절해 주세요.';
+  else if (!held) note = '동의 시간이 지나 곧 자동으로 풀리는 초대예요. 주인(신청자)이 다시 신청할 수 있어요.';
+  const canAct = open && !alreadyConfirmed && held;
+  return '<div class="invite-card" data-booking="' + esc(inv.bookingId) + '">' +
+    '<div class="invite-top"><span class="badge amber">초대 도착 · 예약대기중</span><span class="invite-title">' + esc(inv.leaderId) + '님이 함께 앉자고 초대했어요</span><span class="invite-when">' + esc(fmtTime(inv.createdAt)) + '</span></div>' +
+    '<div class="invite-seat-line"><span class="seat-badge"><b>' + esc(inv.seatId) + '</b>· ' + seat.cap + '인석 · ' + esc(seat.col) + '열</span><span class="muted" style="font-size:12.5px;font-weight:700">동의 ' + accepted + ' / ' + inv.members.length + '명</span></div>' +
+    '<div class="invite-hold">⏱ 예약대기중 · 남은 시간 <span class="hold-timer cd" data-exp="' + esc(inv.expiresAt) + '">' + fmtRemain(rem) + '</span><span style="font-weight:600;color:#8B7536">— 시간 안에 모두 동의하면 즉시 확정!</span></div>' +
+    '<div class="invite-desc">' + esc(studentLabel(inv.leaderId)) + ' 친구가 <b>' + esc(inv.seatId) + '</b> 좌석에 함께 앉을 친구로 초대했어요. 동의하면 이 팀이 확정될 수 있어요.</div>' +
+    '<div class="team-chips">' + consentSummaryChips(inv, state.session.studentId) + '</div>' +
+    (note ? '<div class="warnbox" style="margin:0 0 12px">' + esc(note) + '</div>' : '') +
+    '<div class="invite-actions">' +
+      '<button type="button" class="btn primary" data-inv-act="accept" data-booking="' + esc(inv.bookingId) + '"' + (canAct ? '' : ' disabled') + '>동의하고 참여하기</button>' +
+      '<button type="button" class="btn ghost" data-inv-act="decline" data-booking="' + esc(inv.bookingId) + '"' + (open && !alreadyConfirmed ? '' : ' disabled') + '>거절</button>' +
+    '</div></div>';
+}
+
+function joinedMiniCardHtml(b) {
+  const seat = SEAT_BY_ID[b.seatId] || { cap: b.cap, col: '?' };
+  const accepted = b.members.filter((id) => b.consents[id] === 'accept').length;
+  return '<div class="me-card"><div class="avatar" style="background:var(--green-m)">' + esc(String(accepted)) + '/' + b.members.length + '</div>' +
+    '<div class="me-txt"><b>' + esc(seatTitle(b.seatId)) + '</b><span>신청자 ' + esc(studentLabel(b.leaderId)) + ' · 동의 ' + accepted + ' / ' + b.members.length + '명</span></div>' +
+    '<div class="me-actions"><button type="button" class="btn ghost sm" data-goto="5">현황 보기</button></div></div>';
+}
+function confirmedMiniCardHtml(b) {
+  return '<div class="me-card"><div class="avatar">✓</div>' +
+    '<div class="me-txt"><b>' + esc(seatTitle(b.seatId)) + ' · 확정</b><span>팀원 ' + esc(b.members.join(', ')) + '</span></div>' +
+    '<div class="me-actions"><button type="button" class="btn ghost sm" data-goto="5">보기</button></div></div>';
+}
+
+function renderDemoChips() {
+  const wrap = $('#demoChips');
+  if (!wrap || !isDemo()) return;
+  const st = demoLoad();
+  const items = [
+    { id: '1101', note: '대표로 신청하기' },
+    { id: '1102', note: '친구 1 · 초대 동의' },
+    { id: '1103', note: '친구 2 · 초대 동의' },
+    { id: '1104', note: '친구 3 · 초대 동의' }
+  ];
+  wrap.innerHTML = items.map((it) => {
+    const c = st.codes[it.id] ? st.codes[it.id].code : '';
+    return '<button type="button" class="demo-chip" data-demo-login="' + it.id + '" data-demo-code="' + esc(c) + '"><span>' + it.id + ' <code>' + esc(c) + '</code></span><small>' + esc(it.note) + '</small></button>';
+  }).join('');
+}
+
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+  hideLoginError();
+  const id = $('#loginId').value.replace(/\D/g, '').trim();
+  const code = $('#loginCode').value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().trim();
+  if (!/^\d{4}$/.test(id)) { showLoginError('학번 4자리를 입력해 주세요.'); $('#loginId').focus(); return; }
+  if (code.length !== 6) { showLoginError('고유코드 6자리를 입력해 주세요.'); $('#loginCode').focus(); return; }
+  const btn = $('#loginBtn');
+  btn.disabled = true; btn.textContent = '확인 중…';
+  const res = await api('login', { studentId: id, code: code });
+  btn.disabled = false; btn.textContent = '로그인';
+  if (!res.ok) { showLoginError(res.message || '로그인하지 못했습니다.'); return; }
+  state.session = { studentId: res.studentId, code: code };
+  state.me = res;
+  state.selectedSeat = null; state.friends = [];
+  saveSession();
+  await refreshStatus(true);
+  toast(studentLabel(res.studentId) + '님, 로그인되었습니다.');
+  goStep(landingStep());
+}
+
+async function handleInviteAction(bookingId, decision, btn) {
+  if (!state.session) return;
+  if (!isOpenNow()) { toast('현재 예매 오픈 전(또는 일시 중단) 상태예요. 관리자 오픈 후 이용할 수 있습니다.'); return; }
+  if (btn) btn.disabled = true;
+  const res = await api('respond', { studentId: state.session.studentId, code: state.session.code, bookingId: bookingId, decision: decision });
+  if (!res.ok) {
+    toast(res.message || '처리하지 못했어요.');
+    await refreshSession(true); await refreshStatus(true);
+    if (state.view === 'student') renderStudent();
+    return;
+  }
+  if (decision === 'accept') {
+    toast(res.confirmed ? '🎉 모든 친구가 동의했어요! 좌석이 확정되었습니다.' : '동의했어요. 다른 친구들의 동의를 기다려요.', 3200);
+  } else {
+    toast('초대를 거절했어요. 좌석이 바로 풀려 다른 팀이 신청할 수 있어요.', 3200);
+  }
+  await refreshSession(true); await refreshStatus(true);
+  if (state.view === 'student') goStep(landingStep());
+}
+
+/* ── 2단계: 좌석 선택 ─────────────────────────────────────── */
+function renderSeatsView() {
+  renderSeatNotice();
+  renderBoard();
+  updateSelectBar();
+}
+
+function renderSeatNotice() {
+  const el = $('#seatNotice');
+  let html = '';
+  if (state.session && state.me) {
+    const active = meActive();
+    if (active.length) {
+      const b = active[0];
+      if (b.status === 'confirmed') {
+        html += '<div class="banner info"><span class="bi">✅</span><div style="flex:1">이미 <b>' + esc(seatTitle(b.seatId)) + '</b> 좌석이 확정되어 있어요. 한 사람은 좌석 1개만 확정할 수 있습니다. <button type="button" class="btn soft sm" data-goto="5">동의 현황 보기</button></div></div>';
+      } else {
+        html += '<div class="banner" style="background:#FEF7E3;border-color:#E7C877;color:#6B4E0B"><span class="bi">⏱</span><div style="flex:1">지금 <b>' + esc(seatTitle(b.seatId)) + '</b> 좌석이 <b>예약대기중</b>이에요. 남은 시간 <b class="cd" data-exp="' + esc(b.expiresAt) + '">' + fmtRemain(remainingMs(b.expiresAt)) + '</b><span class="banner-sub">그 시간 안에 친구 전원이 동의하면 확정됩니다. 시간이 지나거나 취소하면 좌석이 다시 풀립니다.</span></div><button type="button" class="btn soft sm" data-goto="5">동의 현황 보기</button></div>';
+      }
+    }
+  }
+  el.innerHTML = html;
+}
+
+function renderBoard() {
+  const filter = state.seatFilter;
+  const open = isOpenNow();
+  const canApply = canApplyNew() && !!state.session;
+  let selectableCount = 0;
+  let html = '';
+  COLUMN_LETTERS.forEach((col) => {
+    html += '<div class="seat-row"><div class="row-head"><span class="row-name">' + col + '열</span><span class="row-cap">40명</span></div><div class="seat-grid">';
+    SEATS.filter((s) => s.col === col).forEach((s) => {
+      const info = statusOfSeat(s.id);
+      const stt = info && info.state ? info.state : 'open';   /* open | pending | confirmed | blocked */
+      const dead = stt === 'confirmed' || stt === 'blocked';
+      const held = stt === 'pending';
+      const exp = (info && info.expiresAt) || '';
+      const myRole = mySeatRole(s.id);
+      const selected = state.selectedSeat === s.id && !dead && !held;
+      const matches = filter === 'all' || String(s.cap) === String(filter);
+      if (matches && !dead && !held) selectableCount += 1;
+      const cls = ['seat', 'cap' + s.cap];
+      if (s.tall) cls.push('tall');
+      if (dead) cls.push('is-dead');
+      else if (held) cls.push('is-pending');
+      if (selected) cls.push('is-selected');
+      if (myRole === 'confirmed' || myRole === 'applied') cls.push('is-mine');
+      if (!matches) cls.push('is-filtered');
+      if (!canApply || !open) cls.push('is-locked');
+      const capHtml = '<span class="cap">' + s.cap + '<span class="u">인</span></span>';
+      let midHtml = '', bottomHtml = '', dotHtml = '', checkHtml = '';
+      if (stt === 'confirmed') {
+        if (myRole === 'confirmed') {
+          midHtml = '<span class="sid">' + esc(s.id) + '</span>';
+          bottomHtml = '<span class="wait">내 확정</span>';
+          checkHtml = '<span class="check">✓</span>';
+        } else {
+          midHtml = '<span class="sid">확정</span>';
+          bottomHtml = '<span class="state-txt" style="color:#8D968F">마감</span>';
+        }
+      } else if (stt === 'blocked') {
+        midHtml = '<span class="sid">마감</span>';
+        bottomHtml = '<span class="state-txt" style="color:#8D968F">선생님</span>';
+      } else if (held) {
+        midHtml = '<span class="sid">' + esc(s.id) + '</span>';
+        if (myRole === 'applied') {
+          checkHtml = '<span class="check">✓</span>';
+          bottomHtml = '<span class="wait cd" data-exp="' + esc(exp) + '" data-prefix="내 선택 ">내 선택 ' + fmtRemain(remainingMs(exp)) + '</span>';
+        } else {
+          dotHtml = '<span class="dot"></span>';
+          bottomHtml = '<span class="wait cd" data-exp="' + esc(exp) + '" data-prefix="예약대기 ">예약대기 ' + fmtRemain(remainingMs(exp)) + '</span>';
+        }
+      } else {
+        midHtml = '<span class="sid">' + esc(s.id) + '</span>';
+        if (selected) {
+          checkHtml = '<span class="check">✓</span>';
+          bottomHtml = '<span class="state-txt">내 선택</span>';
+        } else {
+          bottomHtml = '<span class="state-txt">신청 가능</span>';
+        }
+      }
+      const bits = [s.id + ' ' + s.cap + '인석'];
+      if (stt === 'confirmed') bits.push('확정 마감');
+      else if (stt === 'blocked') bits.push('선생님 마감');
+      else if (held) bits.push('예약대기중, 남은 시간 ' + fmtRemain(remainingMs(exp)));
+      else bits.push('신청 가능');
+      if (myRole === 'confirmed') bits.push('내 확정 좌석');
+      else if (myRole === 'applied') bits.push('내 선택');
+      html += '<button type="button" class="' + cls.join(' ') + '" data-seat="' + esc(s.id) + '" style="grid-column:' + s.gridCol + ';grid-row:' + s.gridRow + '" aria-label="' + esc(bits.join(', ')) + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' + dotHtml + checkHtml + capHtml + midHtml + bottomHtml + '</button>';
+    });
+    html += '</div></div>';
+  });
+  $('#seatBoard').innerHTML = html;
+  $('#availCount').textContent = selectableCount + '개 선택 가능';
+  $$('#seatFilters button').forEach((b) => { b.classList.toggle('on', b.dataset.filter === filter); });
+}
+
+function updateSelectBar() {
+  const id = state.selectedSeat;
+  const seat = id ? SEAT_BY_ID[id] : null;
+  const canApply = canApplyNew() && !!state.session && isOpenNow();
+  const btn = $('#toFriendsBtn');
+  if (!seat) {
+    $('#sbSeat').textContent = '아직 선택하지 않았어요';
+    let d = isOpenNow() ? '좌석을 누르면 선택됩니다.' : '지금은 예매가 열려 있지 않아 좌석을 고를 수 없어요.';
+    if (isOpenNow() && state.session && !canApplyNew()) d = '이미 예약대기중이거나 확정된 좌석이 있어 새로 신청할 수 없어요. [동의 현황]을 확인해 주세요.';
+    $('#sbDesc').textContent = d;
+    btn.disabled = true;
+    return;
+  }
+  const info = statusOfSeat(id);
+  $('#sbSeat').innerHTML = esc(id) + ' <small>' + seat.cap + '인석 · ' + seat.col + '열 · 정원 ' + seat.cap + '명</small>';
+  let desc = '친구 ' + (seat.cap - 1) + '명을 초대합니다. 신청하면 ' + holdMinLabel() + ' 동안 예약대기중으로 잠깁니다.';
+  if (!canApply) desc = isOpenNow() ? '지금은 새로 신청할 수 없어요. 동의 현황을 확인해 주세요.' : '지금은 예매가 열려 있지 않아 신청할 수 없어요.';
+  $('#sbDesc').textContent = desc;
+  btn.disabled = !(canApply && !(info && (info.state === 'confirmed' || info.state === 'blocked' || info.state === 'pending')));
+}
+
+function startFriendsForSeat() {
+  if (!state.selectedSeat) return;
+  const seat = SEAT_BY_ID[state.selectedSeat];
+  const n = seat.cap - 1;
+  if (!Array.isArray(state.friends) || state.friends.length !== n) state.friends = new Array(n).fill('');
+  goStep(3);
+}
+
+/* ── 3단계: 친구 선택 ─────────────────────────────────────── */
+function friendWhoHtml(v) {
+  const val = String(v || '');
+  if (val.length < 4) return '';
+  return isValidStudentId(val) ? esc(studentLabel(val)) : '<span class="bad">없는 학번</span>';
+}
+
+function renderFriendsView() {
+  const seat = SEAT_BY_ID[state.selectedSeat];
+  if (!seat) { state.step = 2; renderStudent(); return; }
+  $('#frSeatChip').innerHTML = '<b>' + esc(seat.id) + '</b> · ' + seat.cap + '인석 · ' + seat.col + '열';
+  $('#frDesc').innerHTML = esc(seat.id) + '는 <b>' + seat.cap + '인석</b>이에요. 본인을 빼고 <b>' + (seat.cap - 1) + '명</b>의 친구 학번을 입력하세요. 학년·반은 상관없어요.<br><span style="color:#996415;font-weight:700">[신청하기]를 누르면 좌석이 ' + holdMinLabel() + ' 동안 예약대기중으로 잠기고, 그 안에 친구 전원이 동의하면 즉시 확정됩니다.</span>';
+  const n = seat.cap - 1;
+  if (!Array.isArray(state.friends) || state.friends.length !== n) state.friends = new Array(n).fill('');
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const v = state.friends[i] || '';
+    html += '<label class="friend-row" data-idx="' + i + '">' +
+      '<span class="friend-idx">친구 ' + (i + 1) + '</span>' +
+      '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" data-friend="' + i + '" value="' + esc(v) + '" placeholder="학번 4자리" autocomplete="off" spellcheck="false">' +
+      '<span class="friend-who" data-who="' + i + '">' + friendWhoHtml(v) + '</span></label>';
+  }
+  $('#friendInputs').innerHTML = html;
+  $('#frErr').hidden = true;
+}
+
+function validateFriends() {
+  const seat = SEAT_BY_ID[state.selectedSeat];
+  const err = $('#frErr');
+  if (!seat) return false;
+  const n = seat.cap - 1;
+  for (let i = 0; i < n; i++) {
+    const v = String(state.friends[i] || '').trim();
+    let msg = '';
+    if (!/^\d{4}$/.test(v)) msg = '친구 ' + (i + 1) + '의 학번 4자리를 입력해 주세요.';
+    else if (v === state.session.studentId) msg = '친구 ' + (i + 1) + ' 칸에 본인 학번이 들어갔어요.';
+    else if (!isValidStudentId(v)) msg = '학번 ' + v + '은(는) 없는 학번이에요. (1~2학년 1~6반, 3학년 1~7반 · 번호 1~28) 학번을 다시 확인해 주세요.';
+    else if (state.friends.findIndex((x, j) => j < i && String(x || '').trim() === v) >= 0) msg = '학번 ' + v + '이(가) 두 번 들어갔어요.';
+    if (msg) {
+      err.textContent = msg; err.hidden = false;
+      const rows = $$('#friendInputs .friend-row');
+      if (rows[i]) { rows[i].classList.add('bad'); const inp = rows[i].querySelector('input'); if (inp) inp.focus(); }
+      return false;
+    }
+  }
+  err.hidden = true;
+  return true;
+}
+
+/* ── 4단계: 신청 확인 ─────────────────────────────────────── */
+function renderConfirmView() {
+  const seat = SEAT_BY_ID[state.selectedSeat];
+  if (!seat || !state.session) { state.step = 2; renderStudent(); return; }
+  const me = state.session.studentId;
+  $('#cfSeat').innerHTML = esc(seat.id) + ' <span class="sub">' + seat.cap + '인석 · ' + seat.col + '열 · 정원 ' + seat.cap + '명</span>';
+  $('#cfMe').innerHTML = esc(studentLabel(me)) + ' <span class="sub">학번 ' + esc(me) + ' · 신청자로 자동 동의</span>';
+  $('#cfFriends').innerHTML = state.friends.map((f) => '<span class="f">' + esc(studentLabel(f)) + ' <small>학번 ' + esc(f) + '</small></span>').join('');
+  $('#cfRule').textContent = '모든 친구가 동의하면 최종 확정됩니다. [신청하기]를 누르면 좌석이 ' + holdMinLabel() + ' 동안 예약대기중으로 잠기고, 그 안에 전원이 동의하면 즉시 확정됩니다. 시간이 지나거나 한 명이라도 거절하면 자동으로 취소되어 좌석이 풀립니다.';
+  const info = statusOfSeat(seat.id);
+  const stt = info && info.state ? info.state : 'open';
+  const warn = $('#cfWarn');
+  const btn = $('#cfSubmitBtn');
+  if (stt === 'confirmed' || stt === 'blocked') {
+    warn.hidden = false; warn.textContent = '앗, 이 좌석은 방금 마감되었어요. 다른 좌석을 선택해 주세요.';
+    btn.disabled = true;
+  } else if (stt === 'pending') {
+    warn.hidden = false; warn.textContent = '앗, 이 좌석은 지금 다른 팀이 예약대기중이에요. (남은 시간 ' + fmtRemain(remainingMs(info.expiresAt)) + ') 시간이 지나면 다시 신청할 수 있어요.';
+    btn.disabled = true;
+  } else if (!isOpenNow()) {
+    warn.hidden = false; warn.textContent = '현재 예매 오픈 전(또는 일시 중단) 상태입니다. 관리자 오픈 후 이용할 수 있습니다.';
+    btn.disabled = true;
+  } else {
+    warn.hidden = true; btn.disabled = false;
+  }
+  $('#cfErr').hidden = true;
+  btn.textContent = '신청하기';
+}
+
+async function submitApply() {
+  if (!state.session || !state.selectedSeat) return;
+  const btn = $('#cfSubmitBtn');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = '신청 중…';
+  $('#cfErr').hidden = true;
+  const res = await api('apply', {
+    studentId: state.session.studentId, code: state.session.code,
+    seatId: state.selectedSeat, members: state.friends.map((s) => String(s || '').trim())
+  });
+  if (!res.ok) {
+    const err = $('#cfErr');
+    err.textContent = res.message || '신청하지 못했습니다.'; err.hidden = false;
+    btn.disabled = false; btn.textContent = '신청하기';
+    if (['SEAT_TAKEN', 'SEAT_BLOCKED', 'SEAT_HELD', 'CLOSED', 'ALREADY_ACTIVE', 'ALREADY_CONFIRMED', 'MEMBER_BUSY'].indexOf(res.code) >= 0) {
+      await refreshStatus(true); await refreshSession(true);
+    }
+    return;
+  }
+  state.selectedSeat = null; state.friends = [];
+  toast('신청 완료! 좌석을 ' + holdMinLabel() + ' 동안 예약대기중으로 잡았어요. 친구들의 동의를 기다려요.', 3400);
+  await refreshSession(true); await refreshStatus(true);
+  goStep(5);
+}
+
+/* ── 5단계: 동의 현황 ─────────────────────────────────────── */
+function statusCardHtml(b) {
+  const me = state.session.studentId;
+  const seat = SEAT_BY_ID[b.seatId] || { cap: b.cap, col: '?' };
+  const accepted = b.members.filter((id) => b.consents[id] === 'accept').length;
+  const total = b.members.length;
+  const pending = b.status === 'pending';
+  const confirmed = b.status === 'confirmed';
+  const pct = Math.round(accepted / total * 100);
+  const open = isOpenNow();
+  const badge = confirmed ? '<span class="badge green">확정</span>' : '<span class="badge amber">예약대기중</span>';
+  let hero = '';
+  if (confirmed) {
+    hero = '<div class="confirmed-hero"><h3>🎉 좌석이 확정되었습니다!</h3><p>월곡제에서 <span class="big-seat">' + esc(b.seatId) + '</span> (' + seat.cap + '인석 · ' + esc(seat.col) + '열) 좌석에서 만나요. 확정된 좌석은 바꿀 수 없어요.</p></div>';
+  } else if (pending) {
+    hero = '<div class="hold-box">' +
+      '<div><div class="hold-t">⏱ 예약대기중 · 남은 시간</div><div class="hold-timer cd" data-exp="' + esc(b.expiresAt) + '">' + fmtRemain(remainingMs(b.expiresAt)) + '</div></div>' +
+      '<div class="hold-n">시간 안에 친구 <b>전원</b>이 동의하면 <b>즉시 확정</b>됩니다.<br>한 명이라도 거절하거나 시간이 지나면 자동으로 취소되고 좌석이 풀립니다.</div>' +
+    '</div>';
+  }
+  const rows = b.members.map((id) => {
+    const st = b.consents[id] || 'pending';
+    const isLeader = id === b.leaderId;
+    const isMe = id === me;
+    let consent;
+    if (isLeader) consent = '<span class="consent owner">신청자 · 자동 동의</span>';
+    else if (st === 'accept') consent = '<span class="consent ok">✓ 동의</span>';
+    else if (st === 'decline') consent = '<span class="consent no">✕ 거절</span>';
+    else consent = '<span class="consent wait">… 대기</span>';
+    return '<li><span class="who">' + esc(id) + '</span><span class="who-sub">' + esc(studentLabel(id)) + (isMe ? ' · 나' : '') + '</span>' + consent + '</li>';
+  }).join('');
+  let note = '';
+  let actions = '';
+  if (pending) {
+    if (b.isLeader) {
+      note = (open ? '' : '예매가 일시 중단된 동안에는 친구들이 동의할 수 없어요. ') + '친구들이 각자 로그인해 초대를 동의하면 확정됩니다. 확정 전에는 언제든 취소할 수 있어요.';
+      actions += '<button type="button" class="btn danger-soft" data-st-act="cancel" data-booking="' + esc(b.bookingId) + '">신청 취소</button>';
+    } else if (b.myConsent === 'pending') {
+      note = open ? '이 초대에 아직 응답하지 않았어요. 시간 안에 동의해야 확정됩니다.' : '예매가 열린 뒤에 동의할 수 있어요.';
+      actions += '<button type="button" class="btn primary" data-inv-act="accept" data-booking="' + esc(b.bookingId) + '"' + (open ? '' : ' disabled') + '>동의하고 참여하기</button>' +
+                 '<button type="button" class="btn ghost" data-inv-act="decline" data-booking="' + esc(b.bookingId) + '"' + (open ? '' : ' disabled') + '>거절</button>';
+    } else if (b.myConsent === 'accept') {
+      note = '동의를 마쳤어요. 나머지 친구들을 기다리는 중입니다. (신청자만 취소할 수 있어요)';
+    } else {
+      note = '이 초대를 거절했어요.';
+    }
+  } else if (confirmed) {
+    note = '확정된 좌석은 신청 취소를 할 수 없어요. 변경이 필요하면 선생님께 문의해 주세요.';
+  }
+  return '<div class="panel status-card" data-booking="' + esc(b.bookingId) + '">' +
+    '<div class="panel-head">' +
+      '<div><div class="kicker">5단계 · 동의 현황</div><h2>' + esc(b.seatId) + ' 좌석 ' + badge + '</h2>' +
+        '<div class="status-sub">' + esc(seat.col) + '열 · ' + seat.cap + '인석 · 신청자 ' + esc(studentLabel(b.leaderId)) + ' (' + esc(b.leaderId) + ') · 신청 ' + esc(fmtTime(b.createdAt)) + '</div></div>' +
+      '<div><button type="button" class="btn ghost sm" data-st-act="refresh">🔄 새로고침</button></div>' +
+    '</div>' +
+    hero +
+    (pending ? '<div class="progress"><div class="bar" style="width:' + pct + '%"></div></div><div class="progress-label">동의 ' + accepted + ' / ' + total + '명</div>' : '') +
+    '<ul class="team-list">' + rows + '</ul>' +
+    (note ? '<div class="status-note">' + esc(note) + '</div>' : '') +
+    (actions ? '<div class="panel-actions">' + actions + '</div>' : '') +
+    (pending ? '<div style="margin-top:12px"><span class="auto-note">남은 시간은 1초마다 줄어들고, 동의 현황은 10초마다 새로 확인합니다</span></div>' : '') +
+  '</div>';
+}
+
+function renderStatusView() {
+  const wrap = $('#statusCards');
+  if (!state.session || !state.me) { wrap.innerHTML = ''; return; }
+  const active = meActive().slice().sort((a, b) => { if (a.status !== b.status) return a.status === 'confirmed' ? -1 : 1; if (a.isLeader !== b.isLeader) return a.isLeader ? -1 : 1; return 0; });
+  let html = '';
+  active.forEach((b) => { html += statusCardHtml(b); });
+  const le = state.me.lastEnded;
+  if (le && !active.some((b) => b.bookingId === le.bookingId) && !state.dismissedEnded[le.bookingId]) {
+    const age = Date.now() - Date.parse(le.updatedAt);
+    if (!isNaN(age) && age < 72 * 3600 * 1000) {
+      let text;
+      if (le.status === 'expired') text = le.seatId + ' 좌석은 동의 시간이 지나 자동으로 취소되었어요. 좌석이 다시 풀렸으니 다른 좌석을 고를 수 있어요. (' + fmtTime(le.updatedAt) + ')';
+      else if (le.status === 'lost') text = le.seatId + ' 좌석은 아쉽게 먼저 마감되었어요. (' + fmtTime(le.updatedAt) + ')';
+      else text = le.seatId + ' 좌석 신청이 취소되었어요. 친구가 거절했거나 신청이 취소되어 좌석이 풀렸어요. (' + fmtTime(le.updatedAt) + ')';
+      html += '<div class="ended-card" data-ended="' + esc(le.bookingId) + '">' + esc(text) +
+        '<div class="ended-actions">' +
+          '<button type="button" class="btn ghost sm" data-st-act="dismiss" data-booking="' + esc(le.bookingId) + '">확인</button>' +
+          (canApplyNew() ? '<button type="button" class="btn primary sm" data-goto="2">다른 좌석 고르기 →</button>' : '') +
+        '</div></div>';
+    }
+  }
+  if (!html) {
+    html = '<div class="panel"><div class="empty-card"><div class="em">🎫</div><b>아직 신청한 좌석이 없어요.</b><p class="muted" style="margin:6px 0 14px;font-size:13px">좌석을 고르고 친구를 초대해 보세요.</p><button type="button" class="btn primary" data-goto="2">좌석 고르기 →</button></div></div>';
+  }
+  wrap.innerHTML = html;
+}
+
+async function handleStatusAction(act, bookingId, btn) {
+  if (act === 'refresh') {
+    if (btn) btn.disabled = true;
+    await refreshSession(true); await refreshStatus(true);
+    renderStatusView();
+    toast('현황을 새로 불러왔어요.');
+  } else if (act === 'dismiss') {
+    state.dismissedEnded[bookingId] = true;
+    renderStatusView();
+  } else if (act === 'cancel') {
+    const b = meActive().find((x) => x.bookingId === bookingId);
+    const ok = await confirmDialog('신청을 취소할까요?', (b ? seatTitle(b.seatId) + ' 좌석 신청' : '이 신청') + '을 취소하면 초대받은 친구들도 더 이상 동의할 수 없게 됩니다.', '신청 취소', { kind: 'danger-soft', cancelLabel: '닫기' });
+    if (!ok) return;
+    if (btn) btn.disabled = true;
+    const res = await api('cancel', { studentId: state.session.studentId, code: state.session.code, bookingId: bookingId });
+    if (!res.ok) { toast(res.message || '취소하지 못했어요.'); await refreshSession(true); await refreshStatus(true); renderStatusView(); return; }
+    state.dismissedEnded[bookingId] = true;
+    toast('신청을 취소했어요. 다른 좌석을 골라 보세요.');
+    await refreshSession(true); await refreshStatus(true);
+    goStep(2);
+  }
+}
+
+/* ── 학생 화면 이벤트 ─────────────────────────────────────── */
+$('#loginForm').addEventListener('submit', handleLoginSubmit);
+$('#loginId').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+$('#loginCode').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6); });
+$('#demoChips').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-demo-login]');
+  if (!b) return;
+  $('#loginId').value = b.dataset.demoLogin;
+  $('#loginCode').value = b.dataset.demoCode || '';
+  const form = $('#loginForm');
+  if (form.requestSubmit) form.requestSubmit(); else handleLoginSubmit({ preventDefault() {} });
+});
+
+$('#seatFilters').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-filter]');
+  if (!b) return;
+  state.seatFilter = b.dataset.filter;
+  if (state.selectedSeat && state.seatFilter !== 'all' && String(SEAT_BY_ID[state.selectedSeat].cap) !== state.seatFilter) {
+    state.selectedSeat = null; state.friends = [];
+  }
+  renderBoard(); updateSelectBar();
+});
+
+$('#seatBoard').addEventListener('click', (e) => {
+  const btn = e.target.closest('.seat');
+  if (!btn) return;
+  const id = btn.dataset.seat;
+  const info = statusOfSeat(id);
+  const stt = info && info.state ? info.state : 'open';
+  if (stt === 'confirmed') { toast('이미 확정되어 마감된 좌석이에요.'); return; }
+  if (stt === 'blocked') { toast('선생님이 마감한 좌석이에요.'); return; }
+  if (stt === 'pending') { toast('예약대기중입니다. 남은 시간: ' + fmtRemain(remainingMs(info.expiresAt))); return; }
+  if (!state.session || !state.me) { toast('먼저 로그인해 주세요.'); return; }
+  if (!isOpenNow()) { toast('현재 예매 오픈 전(또는 일시 중단) 상태예요. 관리자 오픈 후 이용할 수 있습니다.'); return; }
+  if (!canApplyNew()) { toast('이미 예약대기중이거나 확정된 좌석이 있어요. [동의 현황]에서 확인해 주세요.'); return; }
+  if (state.selectedSeat === id) { state.selectedSeat = null; state.friends = []; }
+  else { state.selectedSeat = id; state.friends = []; }
+  renderBoard(); updateSelectBar();
+});
+
+$('#refreshStatusBtn').addEventListener('click', async () => {
+  const btn = $('#refreshStatusBtn');
+  btn.disabled = true;
+  await refreshStatus();
+  if (state.selectedSeat) {
+    const info = statusOfSeat(state.selectedSeat);
+    if (info && info.state && info.state !== 'open') { state.selectedSeat = null; state.friends = []; }
+  }
+  renderSeatsView();
+  btn.disabled = false;
+  toast('현황을 새로 불러왔어요.');
+});
+
+$('#toFriendsBtn').addEventListener('click', async () => {
+  if (!state.selectedSeat || !isOpenNow() || !canApplyNew()) return;
+  $('#toFriendsBtn').disabled = true;
+  await refreshStatus(true);
+  const info = statusOfSeat(state.selectedSeat);
+  if (info && (info.state === 'confirmed' || info.state === 'blocked' || info.state === 'pending')) {
+    const wasPending = info.state === 'pending';
+    state.selectedSeat = null; state.friends = [];
+    toast(wasPending ? ('예약대기중입니다. 남은 시간: ' + fmtRemain(remainingMs(info.expiresAt))) : '선택한 좌석이 방금 마감되었어요. 다른 좌석을 골라 주세요.', 3000);
+    renderSeatsView();
+    return;
+  }
+  renderSeatsView();
+  startFriendsForSeat();
+});
+
+$('#friendInputs').addEventListener('input', (e) => {
+  const inp = e.target.closest('input[data-friend]');
+  if (!inp) return;
+  const idx = Number(inp.dataset.friend);
+  const v = inp.value.replace(/\D/g, '').slice(0, 4);
+  inp.value = v;
+  state.friends[idx] = v;
+  const row = inp.closest('.friend-row');
+  row.classList.remove('bad');
+  const who = row.querySelector('.friend-who');
+  who.innerHTML = friendWhoHtml(v);
+  who.classList.toggle('bad', v.length === 4 && !isValidStudentId(v));
+  if (v.length === 4) {
+    const next = $('#friendInputs input[data-friend="' + (idx + 1) + '"]');
+    if (next && !next.value) next.focus();
+  }
+});
+
+$('#frBackBtn').addEventListener('click', () => { goStep(2); });
+$('#frNextBtn').addEventListener('click', async () => {
+  if (!validateFriends()) return;
+  const btn = $('#frNextBtn');
+  btn.disabled = true;
+  await refreshStatus(true);
+  btn.disabled = false;
+  const seat = SEAT_BY_ID[state.selectedSeat];
+  const info = seat ? statusOfSeat(seat.id) : null;
+  if (!isOpenNow()) { toast('현재 예매 오픈 전(또는 일시 중단) 상태예요. 관리자 오픈 후 이용할 수 있습니다.'); renderStudent(); return; }
+  if (info && (info.state === 'confirmed' || info.state === 'blocked' || info.state === 'pending')) {
+    toast(info.state === 'pending' ? ('예약대기중입니다. 남은 시간: ' + fmtRemain(remainingMs(info.expiresAt))) : '앗, 이 좌석은 방금 마감되었어요. 다른 좌석을 선택해 주세요.', 3000);
+    state.selectedSeat = null; state.friends = [];
+    goStep(2);
+    return;
+  }
+  goStep(4);
+});
+
+$('#cfBackBtn').addEventListener('click', () => { goStep(3); });
+$('#cfSubmitBtn').addEventListener('click', submitApply);
+
+$('#statusCards').addEventListener('click', async (e) => {
+  const stBtn = e.target.closest('[data-st-act]');
+  if (stBtn) { await handleStatusAction(stBtn.dataset.stAct, stBtn.dataset.booking, stBtn); return; }
+});
+
+$('#stepBar').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-step]');
+  if (!li) return;
+  const n = Number(li.dataset.step);
+  if (!canClickStep(n)) {
+    if (n === 5) toast('아직 신청한 내역이 없어요.');
+    return;
+  }
+  goStep(n);
+});
+
+/* 공통 클릭: [data-inv-act], [data-goto] */
+document.addEventListener('click', async (e) => {
+  const invBtn = e.target.closest('[data-inv-act]');
+  if (invBtn && !invBtn.disabled) {
+    await handleInviteAction(invBtn.dataset.booking, invBtn.dataset.invAct, invBtn);
+    return;
+  }
+  const endedDismiss = e.target.closest('[data-ended-dismiss]');
+  if (endedDismiss) {
+    state.dismissedEnded[endedDismiss.dataset.endedDismiss] = true;
+    if (state.step === 5) renderStatusView(); else renderBanners();
+    return;
+  }
+  const goto = e.target.closest('[data-goto]');
+  if (goto) {
+    const n = Number(goto.dataset.goto);
+    if (n === 1 || canClickStep(n) || (n === 2 && state.session) || (n === 5 && state.session)) goStep(n);
+  }
+});
+
+/* 상단 바 */
+$('#brandBtn').addEventListener('click', () => {
+  if (state.view === 'teacher') { state.view = 'student'; render(); return; }
+  goStep(state.session && state.me ? landingStep() : 1);
+});
+$('#logoutBtn').addEventListener('click', () => {
+  clearSession();
+  state.dismissedEnded = {};
+  goStep(1);
+  toast('로그아웃되었습니다.');
+});
+$('#teacherBtn').addEventListener('click', () => { openTeacherView(); });
+
+/* ── 자동 새로고침(10초) ──────────────────────────────────── */
+setInterval(async () => {
+  if (state.view !== 'student' || !state.session || document.hidden) return;
+  if (state.step === 5 && meActive().some((b) => b.status === 'pending')) {
+    const before = JSON.stringify(meActive());
+    const beforeConf = getConfirmed().map((b) => b.bookingId).join(',');
+    await refreshSession(true);
+    await refreshStatus(true);
+    if (state.step !== 5) return;
+    if (JSON.stringify(meActive()) !== before) {
+      renderStatusView();
+      renderBanners();
+      const afterConf = getConfirmed().map((b) => b.bookingId).join(',');
+      if (afterConf && afterConf !== beforeConf) toast('🎉 모든 친구가 동의했어요! 좌석이 확정되었습니다.', 3200);
+    }
+  } else if (state.step === 2) {
+    const beforeKey = JSON.stringify({ s: state.status && state.status.seats, o: state.status && state.status.isOpen, r: state.status && state.status.reason, n: state.status && state.status.notice });
+    await refreshStatus(true);
+    const afterKey = JSON.stringify({ s: state.status && state.status.seats, o: state.status && state.status.isOpen, r: state.status && state.status.reason, n: state.status && state.status.notice });
+    if (beforeKey !== afterKey && state.step === 2) {
+      if (state.selectedSeat) {
+        const info = statusOfSeat(state.selectedSeat);
+        if (info && info.state && info.state !== 'open') {
+          state.selectedSeat = null; state.friends = [];
+          toast(info.state === 'pending' ? ('선택한 좌석이 방금 예약대기중이 되었어요. 남은 시간: ' + fmtRemain(remainingMs(info.expiresAt))) : '선택한 좌석이 방금 마감되었어요.');
+        }
+      }
+      renderStudent();
+    }
+  }
+}, 10000);
+
+/* ── 남은 시간 카운트다운(1초) ──────────────────────────── */
+let lastCountdownKick = 0;
+async function handleCountdownExpired() {
+  const now = Date.now();
+  if (now - lastCountdownKick < 1500) return;
+  lastCountdownKick = now;
+  if (state.view === 'student') {
+    await refreshStatus(true);
+    if (state.session) await refreshSession(true);
+    if (state.view === 'student') renderStudent();
+  } else if (state.view === 'teacher' && state.teacher.token && state.teacher.tab === 'seats') {
+    await loadDashboard(true);
+  }
+}
+function tickCountdowns() {
+  const nodes = document.querySelectorAll('.cd[data-exp]');
+  let expiredNow = false;
+  nodes.forEach((el) => {
+    if (!el.getClientRects().length) return;   /* 화면에 보이는 것만 갱신·만료 처리 */
+    const rem = remainingMs(el.dataset.exp);
+    const prefix = el.dataset.prefix || '';
+    if (rem > 0) {
+      el.textContent = prefix + fmtRemain(rem);
+    } else {
+      el.textContent = prefix + '0:00';
+      expiredNow = true;
+    }
+  });
+  if (expiredNow) handleCountdownExpired();
+}
+setInterval(tickCountdowns, 1000);
+
+/* ═══════════════════════════════════════════════════════════
+ *  관리자(선생님) 화면
+ * ═══════════════════════════════════════════════════════════ */
+function showFormModal(opts) {
+  const back = $('#modalBackdrop');
+  $('#modalTitle').textContent = opts.title || '';
+  let html = '';
+  if (opts.body) html += '<span style="display:block;margin-bottom:12px;font-size:14px;color:#4A5753;line-height:1.55">' + esc(opts.body) + '</span>';
+  (opts.fields || []).forEach((f) => {
+    if (f.kind === 'select') {
+      html += '<label class="field" style="display:block;margin-bottom:12px"><span class="lab"><span>' + esc(f.label) + '</span></span><select class="input" id="mf_' + esc(f.name) + '">' +
+        f.options.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>').join('') + '</select></label>';
+    } else {
+      html += '<label class="field" style="display:block;margin-bottom:12px"><span class="lab"><span>' + esc(f.label) + '</span></span><input class="input" id="mf_' + esc(f.name) + '" type="' + (f.type || 'text') + '" placeholder="' + esc(f.placeholder || '') + '" value="' + esc(f.value || '') + '" maxlength="' + (f.maxlength || 120) + '"></label>';
+    }
+  });
+  $('#modalBody').innerHTML = html;
+  const act = $('#modalActions');
+  act.innerHTML = '';
+  const cancel = document.createElement('button');
+  cancel.type = 'button'; cancel.className = 'btn ghost'; cancel.textContent = opts.cancelLabel || '취소';
+  cancel.addEventListener('click', () => closeModal(null));
+  act.appendChild(cancel);
+  const ok = document.createElement('button');
+  ok.type = 'button'; ok.className = 'btn ' + (opts.kind || 'primary'); ok.textContent = opts.okLabel || '확인';
+  ok.addEventListener('click', () => {
+    const vals = {};
+    (opts.fields || []).forEach((f) => { const el = $('#mf_' + f.name); vals[f.name] = el ? el.value : ''; });
+    closeModal(vals);
+  });
+  act.appendChild(ok);
+  back.hidden = false;
+  return new Promise((resolve) => { modalResolver = resolve; });
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('복사했습니다.'); }
+  catch (e) { toast('복사할 수 없습니다. 직접 선택해서 복사해 주세요.'); }
+}
+
+function teacherClearAuth() {
+  state.teacher.token = null; state.teacher.admin = null; state.teacher.data = null; state.teacher.secret = null;
+  try { sessionStorage.removeItem(TEACHER_KEY); } catch (e) {}
+}
+function teacherSaveAuth() {
+  try { sessionStorage.setItem(TEACHER_KEY, JSON.stringify({ token: state.teacher.token, admin: state.teacher.admin })); } catch (e) {}
+}
+
+async function openTeacherView() {
+  state.view = 'teacher';
+  try { if (location.hash !== '#teacher') history.replaceState(null, '', '#teacher'); } catch (e) {}
+  if (!state.teacher.token) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(TEACHER_KEY) || 'null');
+      if (saved && saved.token) { state.teacher.token = saved.token; state.teacher.admin = saved.admin || null; }
+    } catch (e) {}
+  }
+  render();
+  if (state.teacher.token && !state.teacher.data) {
+    const res = await loadDashboard(false);
+    if (!res || !res.ok) {
+      if (res && res.code !== 'BAD_TOKEN') { /* 네트워크 등 – 로그인 화면 유지 */ }
+    }
+    if (state.view === 'teacher') renderTeacher();
+  }
+}
+
+async function loadDashboard(silent) {
+  if (!state.teacher.token) return { ok: false, code: 'BAD_TOKEN' };
+  const res = await api('admin_dashboard', { token: state.teacher.token });
+  if (!res || !res.ok) {
+    if (res && res.code === 'BAD_TOKEN' || res && res.code === 'FORBIDDEN') {
+      teacherClearAuth();
+      if (!silent) toast((res && res.message) || '다시 로그인해 주세요.');
+      if (state.view === 'teacher') renderTeacher();
+      return res;
+    }
+    if (!silent) toast((res && res.message) || '관리 정보를 불러오지 못했습니다.');
+    return res;
+  }
+  state.teacher.data = res;
+  state.teacher.admin = res.admin;
+  if (res.serverNow) {
+    const skew = Date.parse(res.serverNow) - Date.now();
+    if (!isNaN(skew) && Math.abs(skew) < 3600 * 1000) state.clockSkew = skew;
+  }
+  if (state.view === 'teacher') renderTeacher();
+  return res;
+}
+
+function renderTeacherDemoChips() {
+  const wrap = $('#tDemoChips');
+  if (!wrap) return;
+  wrap.innerHTML = '<button type="button" class="demo-chip" data-t-demo="master"><span>총괄 관리자 <code>' + DEMO_ADMIN_MASTER.adminId + '</code></span><small>비밀번호 <code>' + DEMO_ADMIN_MASTER.password + '</code> · 모든 기능</small></button>' +
+    '<button type="button" class="demo-chip" data-t-demo="staff"><span>조회 담당 <code>' + DEMO_ADMIN_STAFF.adminId + '</code></span><small>비밀번호 <code>' + DEMO_ADMIN_STAFF.password + '</code> · 조회·재발급만</small></button>';
+}
+
+function renderTeacher() {
+  renderTopbar();
+  const t = state.teacher;
+  const logged = !!t.token && !!t.data;
+  $('#tLogin').hidden = logged;
+  $('#tApp').hidden = !logged;
+  if (!logged) {
+    $('#tDemoQuick').hidden = !isDemo();
+    if (isDemo()) renderTeacherDemoChips();
+    return;
+  }
+  const d = t.data;
+  const admin = d.admin || {};
+  const roleLv = ROLE_LEVEL[admin.role] || 0;
+  $('#tWho').textContent = (admin.label ? admin.label + ' · ' : '') + (admin.adminId || '') + ' · ' + (ROLE_KO[admin.role] || admin.role || '');
+  $('#tTabAdmins').hidden = roleLv < ROLE_LEVEL.master;
+  if (t.tab === 'admins' && roleLv < ROLE_LEVEL.master) t.tab = 'codes';
+  $$('#tTabs button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === t.tab); });
+  $('#tTab-codes').hidden = t.tab !== 'codes';
+  $('#tTab-seats').hidden = t.tab !== 'seats';
+  $('#tTab-config').hidden = t.tab !== 'config';
+  $('#tTab-admins').hidden = t.tab !== 'admins';
+  renderOpenCard();
+  if (t.tab === 'codes') renderCodesTab();
+  else if (t.tab === 'seats') renderSeatsTab();
+  else if (t.tab === 'config') renderConfigTab();
+  else if (t.tab === 'admins') renderAdminsTab();
+}
+
+function renderOpenCard() {
+  const d = state.teacher.data;
+  if (!d) return;
+  const cfg = d.config, open = d.open;
+  const canOperate = (ROLE_LEVEL[d.admin.role] || 0) >= ROLE_LEVEL.admin;
+  let cls, headline, sub;
+  if (open.isOpen) { cls = 'open'; headline = '🟢 예매 열림'; sub = '학생들이 지금 좌석을 신청하고 초대에 동의할 수 있습니다.'; }
+  else if (open.reason === 'before' && open.openAt) { cls = 'closed'; headline = '⏳ 오픈 예정'; sub = fmtFull(open.openAt) + '에 자동으로 열립니다. 지금은 학생 신청·동의가 막혀 있습니다.'; }
+  else if (open.reason === 'after' && open.closeAt) { cls = 'closed'; headline = '⏹ 자동 마감됨'; sub = fmtFull(open.closeAt) + '에 자동으로 마감되었습니다.'; }
+  else { cls = 'closed'; headline = '⏸ 예매 닫힘 (오픈 전 또는 일시 중단)'; sub = '학생 화면에는 안내만 보이고 신청·동의는 할 수 없습니다. 준비가 끝나면 [예매 오픈하기]를 눌러 주세요.'; }
+  if (cfg.notice) sub += ' · 안내 문구: “' + cfg.notice + '”';
+  let act = '';
+  if (canOperate) {
+    act = open.isOpen
+      ? '<button type="button" class="btn danger-soft" id="tCloseNow">예매 마감(일시정지)</button>'
+      : '<button type="button" class="btn primary" id="tOpenNow">예매 오픈하기</button>';
+  } else {
+    act = '<span class="t-pill">조회 권한 — 오픈·마감은 운영 관리자만</span>';
+  }
+  const el = $('#tOpenCard');
+  el.className = 'open-state-card ' + cls;
+  el.innerHTML = '<div><div class="st-t">' + headline + '</div><div class="st-s">' + esc(sub) + '</div></div><div class="st-act">' + act + '</div>';
+}
+
+async function doSetOpen(open) {
+  if (open) {
+    const ok = await confirmDialog('예매를 오픈할까요?', '지금부터 학생들이 좌석을 신청하고 초대에 동의할 수 있게 됩니다.', '예매 오픈하기');
+    if (!ok) return;
+  } else {
+    const ok = await confirmDialog('예매를 마감(일시정지)할까요?', '학생 화면에서 새 신청과 동의가 막힙니다.\n기존 신청 내역은 그대로 남고, 다시 오픈하면 이어서 진행됩니다.', '예매 마감', { kind: 'danger-soft', cancelLabel: '닫기' });
+    if (!ok) return;
+  }
+  const res = await api('admin_update_config', { token: state.teacher.token, patch: { isOpen: open } });
+  if (!res.ok) { toast(res.message || '바꾸지 못했어요.'); return; }
+  if (open && res.open && !res.open.isOpen && res.open.reason === 'before') {
+    toast('오픈 스위치는 켰지만, 자동 오픈 시각(' + fmtFull(res.open.openAt) + ') 전이라 아직 닫혀 있어요.', 3600);
+  } else {
+    toast(open ? '예매를 오픈했습니다. 학생들이 이제 신청할 수 있어요.' : '예매를 마감(일시정지)했습니다.');
+  }
+  state.teacher.fillConfig = true;
+  await loadDashboard(true);
+}
+
+/* ── ① 고유코드 관리 ─────────────────────────────────────── */
+function renderCodesTab() {
+  const d = state.teacher.data;
+  const t = state.teacher;
+  const codes = d.codes || [];
+  const have = codes.filter((c) => c.code).length;
+  $('#tCodeSummary').innerHTML =
+    '<span class="t-pill ' + (have === 532 ? 'ok' : 'warn') + '">코드 있음 ' + have + ' / 532명</span>' +
+    (have < 532 ? '<span class="t-pill warn">빠진 코드 ' + (532 - have) + '명</span>' : '<span class="t-pill">모든 학생 코드 준비됨</span>') +
+    '<span class="t-pill">혼동 문자 0·O·1·I 제외 · 6자리</span>';
+  const gradeSel = $('#tGrade');
+  const clsSel = $('#tClass');
+  if (gradeSel.options.length === 0) {
+    gradeSel.innerHTML = '<option value="all">전체</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option>';
+  }
+  const maxCls = t.grade === 'all' ? 7 : (t.grade === '3' ? 7 : 6);
+  let opts = '<option value="all">전체</option>';
+  for (let c = 1; c <= maxCls; c++) opts += '<option value="' + c + '">' + c + '반</option>';
+  clsSel.innerHTML = opts;
+  if (t.cls !== 'all' && Number(t.cls) > maxCls) t.cls = 'all';
+  clsSel.value = t.cls;
+  gradeSel.value = t.grade;
+  const list = codes.filter((c) => (t.grade === 'all' || String(c.grade) === t.grade) && (t.cls === 'all' || String(c.cls) === t.cls));
+  $('#tCodeCount').textContent = list.length + '명 표시 중';
+  let html = '<thead><tr><th>학번</th><th>학년·반</th><th>번호</th><th>고유코드</th><th>갱신</th><th></th></tr></thead><tbody>';
+  list.forEach((c) => {
+    const note = c.note ? '<span class="note-tag">' + esc(c.note) + '</span>' : '';
+    html += '<tr class="' + (c.code ? '' : 'missing') + '"><td><b>' + esc(c.studentId) + '</b></td><td>' + c.grade + '학년 ' + c.cls + '반</td><td>' + c.num + '번</td>' +
+      '<td><span class="code-mono">' + (c.code ? esc(c.code) : '—') + '</span>' + note + '</td>' +
+      '<td class="muted" style="font-size:11.5px">' + esc(c.updatedAt ? fmtTime(c.updatedAt) : '') + '</td>' +
+      '<td><button type="button" class="btn ghost xs" data-reissue="' + esc(c.studentId) + '">재발급</button></td></tr>';
+  });
+  html += '</tbody>';
+  $('#tCodeTable').innerHTML = html;
+}
+
+function filteredCodes() {
+  const t = state.teacher;
+  const codes = (state.teacher.data && state.teacher.data.codes) || [];
+  return codes.filter((c) => (t.grade === 'all' || String(c.grade) === t.grade) && (t.cls === 'all' || String(c.cls) === t.cls));
+}
+function codeFileLabel() {
+  const t = state.teacher;
+  if (t.grade === 'all' && t.cls === 'all') return '전체';
+  if (t.grade === 'all') return '전체_' + t.cls + '반';
+  if (t.cls === 'all') return t.grade + '학년';
+  return t.grade + '학년' + t.cls + '반';
+}
+function buildCsvText(list) {
+  const lines = ['학번,학년,반,번호,고유코드'];
+  list.forEach((c) => lines.push([c.studentId, c.grade, c.cls, c.num, c.code || ''].join(',')));
+  return lines.join('\r\n') + '\r\n';
+}
+function buildPrintArea(list) {
+  const groups = new Map();
+  list.forEach((c) => { const k = c.grade + '-' + c.cls; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+  let html = '';
+  groups.forEach((arr) => {
+    arr.sort((a, b) => Number(a.studentId) - Number(b.studentId));
+    const g = arr[0].grade, cl = arr[0].cls;
+    html += '<div class="pr-page">' +
+      '<div class="pr-head"><div><div class="pr-title">월곡제 피크닉 좌석 예매 — 고유코드 배부표</div><div class="pr-sub">' + g + '학년 ' + cl + '반 · ' + arr.length + '명</div></div>' +
+      '<div class="pr-note">학생에게 한 줄씩 잘라 나눠 주세요.<br>학번과 고유코드만 있으면 로그인할 수 있습니다.<br>코드를 다른 사람에게 알려 주지 마세요.</div></div>' +
+      '<div class="pr-grid">' + arr.map((c) =>
+        '<div class="pr-card"><div class="pr-id"><span class="cls">' + g + '학년 ' + cl + '반</span><span class="num">' + (c.num < 10 ? '0' + c.num : c.num) + '번</span><span class="sid">학번 ' + esc(c.studentId) + '</span></div>' +
+        '<div class="pr-code">' + esc(c.code || '—') + '</div></div>').join('') + '</div>' +
+      '<div class="pr-foot">월곡중학교 · 월곡제 피크닉 좌석 예매 · 이 종이는 학생 본인에게만 나누어 주세요.</div>' +
+    '</div>';
+  });
+  return html;
+}
+
+/* ── ② 예매·좌석 현황 ─────────────────────────────────────── */
+function statCard(v, k) { return '<div class="stat"><div class="v">' + v + '</div><div class="k">' + esc(k) + '</div></div>'; }
+
+function renderSeatsTab() {
+  const d = state.teacher.data;
+  const t = state.teacher;
+  const cfg = d.config;
+  const blocked = new Set(cfg.blockedSeats || []);
+  const B = d.bookings || [];
+  const activeB = B.filter((b) => b.status === 'pending' || b.status === 'confirmed');
+  const confirmedSeats = new Set(activeB.filter((b) => b.status === 'confirmed').map((b) => b.seatId));
+  const pendingHold = {};
+  activeB.forEach((b) => { if (b.status === 'pending') pendingHold[b.seatId] = b.expiresAt || ''; });
+  const confirmedPeople = activeB.filter((b) => b.status === 'confirmed').reduce((a, b) => a + b.members.length, 0);
+  const pendingTeams = activeB.filter((b) => b.status === 'pending').length;
+  const pendingSeatCount = Object.keys(pendingHold).filter((s) => !confirmedSeats.has(s)).length;
+  const emptySeats = SEATS.filter((s) => !confirmedSeats.has(s.id) && !blocked.has(s.id) && !pendingHold[s.id]).length;
+  $('#tStats').innerHTML =
+    statCard(confirmedSeats.size + '<small> / 60석</small>', '확정 좌석') +
+    statCard(confirmedPeople + '<small> / 200명</small>', '확정 인원') +
+    statCard(String(pendingTeams), '예약대기중 팀') +
+    statCard(String(pendingSeatCount), '예약대기중 좌석') +
+    statCard(String(emptySeats), '빈 좌석') +
+    statCard(String(blocked.size), '강제 마감 좌석');
+  const canOperate = (ROLE_LEVEL[d.admin.role] || 0) >= ROLE_LEVEL.admin;
+  const filter = t.seatFilter;
+  let html = '';
+  let shown = 0;
+  SEATS.forEach((s) => {
+    const isConf = confirmedSeats.has(s.id);
+    const isBlocked = blocked.has(s.id);
+    const isHeld = !!pendingHold[s.id] && !isConf;
+    const stateName = isConf ? 'confirmed' : isBlocked ? 'blocked' : (isHeld ? 'pending' : 'empty');
+    if (filter === 'confirmed' && !isConf) return;
+    if (filter === 'pending' && !isHeld) return;
+    if (filter === 'empty' && stateName !== 'empty') return;
+    if (filter === 'blocked' && !isBlocked) return;
+    const list = B.filter((b) => b.seatId === s.id && (t.showEnded ? true : (b.status === 'pending' || b.status === 'confirmed')));
+    if (filter === 'empty' && list.length) return;
+    list.sort((a, b) => {
+      const ac = a.status === 'confirmed' ? 0 : a.status === 'pending' ? 1 : 2;
+      const bc = b.status === 'confirmed' ? 0 : b.status === 'pending' ? 1 : 2;
+      if (ac !== bc) return ac - bc;
+      return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+    });
+    let chips = '';
+    if (isConf) chips += '<span class="badge green">확정</span>';
+    if (isBlocked) chips += '<span class="badge red">강제 마감</span>';
+    if (isHeld) chips += '<span class="badge amber">예약대기중 <span class="pend-timer cd" data-exp="' + esc(pendingHold[s.id]) + '">' + fmtRemain(remainingMs(pendingHold[s.id])) + '</span></span>';
+    if (!chips) chips = '<span class="badge gray">신청 가능</span>';
+    let bk = '';
+    list.forEach((b) => {
+      const expired = b.expiresAt && remainingMs(b.expiresAt) <= 0;
+      const stLabel = b.status === 'confirmed' ? '<span class="badge green">확정</span>'
+        : b.status === 'pending' ? ('<span class="badge amber">예약대기중' + (expired ? ' (곧 만료)' : '') + '</span>')
+        : b.status === 'expired' ? '<span class="badge gray">시간 만료</span>'
+        : b.status === 'lost' ? '<span class="badge gray">실패(마감)</span>' : '<span class="badge gray">취소</span>';
+      const timer = (b.status === 'pending' && b.expiresAt) ? ' <span class="pend-timer cd" data-exp="' + esc(b.expiresAt) + '">' + fmtRemain(remainingMs(b.expiresAt)) + '</span>' : '';
+      const cons = b.members.map((id) => {
+        const cs = b.consents[id] || 'pending';
+        const cl = cs === 'accept' ? 'ok' : cs === 'decline' ? 'no' : 'wait';
+        const ic = cs === 'accept' ? '✓' : cs === 'decline' ? '✕' : '…';
+        return '<span class="' + cl + '">' + esc(id) + ' ' + ic + '</span>';
+      }).join('');
+      const ended = (b.status === 'cancelled' || b.status === 'lost' || b.status === 'expired');
+      bk += '<div class="t-bk ' + (b.status === 'confirmed' ? 'confirmed' : '') + (ended ? ' ended' : '') + '">' + stLabel + timer +
+        ' <span class="ids">' + esc(b.members.join(', ')) + '</span>' +
+        ' <span class="muted">신청자 ' + esc(b.leaderId) + ' · ' + esc(fmtTime(b.createdAt)) + '</span>' +
+        ' <span class="cons">' + cons + '</span>' +
+        ((canOperate && !ended) ? '<span class="bk-act"><button type="button" class="btn ghost xs" data-t-seat-act="del" data-booking="' + esc(b.bookingId) + '" data-seat="' + esc(s.id) + '">신청 삭제</button></span>' : '') +
+      '</div>';
+    });
+    let acts = '';
+    if (canOperate) {
+      if (isBlocked) acts += '<button type="button" class="btn ghost xs" data-t-seat-act="unblock" data-seat="' + s.id + '">마감 해제</button>';
+      else if (!isConf) acts += '<button type="button" class="btn ghost xs" data-t-seat-act="block" data-seat="' + s.id + '">강제 마감</button>';
+      if (isConf || list.some((b) => b.status === 'pending')) acts += '<button type="button" class="btn danger-soft xs" data-t-seat-act="reset" data-seat="' + s.id + '">확정 취소·비우기</button>';
+    }
+    html += '<div class="t-seat state-' + stateName + '">' +
+      '<div class="t-seat-head"><div class="t-seat-name"><span class="sid-big">' + s.id + '</span><span class="cap-chip">' + s.cap + '인석 · ' + s.col + '열</span>' + chips + '</div>' +
+      '<div class="t-seat-actions">' + acts + '</div></div>' + bk + '</div>';
+    shown += 1;
+  });
+  if (!shown) html = '<div class="empty-card"><b>조건에 맞는 좌석이 없어요.</b></div>';
+  $('#tSeatList').innerHTML = html;
+  $('#tSeatFilter').value = filter;
+  $('#tShowEnded').checked = !!t.showEnded;
+}
+
+/* ── ③ 운영 설정 ─────────────────────────────────────────── */
+function renderConfigTab() {
+  const d = state.teacher.data;
+  const t = state.teacher;
+  const cfg = d.config, open = d.open;
+  const canOperate = (ROLE_LEVEL[d.admin.role] || 0) >= ROLE_LEVEL.admin;
+  let hint;
+  if (!canOperate) hint = '조회 권한은 예매 오픈/마감을 바꿀 수 없습니다. 운영 관리자에게 요청하세요.';
+  else if (open.isOpen) hint = '지금은 열림 상태입니다. 학생들이 신청할 수 있어요.';
+  else if (open.reason === 'before' && open.openAt) hint = fmtFull(open.openAt) + '에 자동 오픈 예정입니다. (지금은 닫힘)';
+  else if (open.reason === 'after' && open.closeAt) hint = fmtFull(open.closeAt) + '에 자동 마감되었습니다.';
+  else hint = '지금은 닫힘 상태입니다. [예매 오픈하기]를 누르면 학생에게 열립니다.';
+  $('#cfgOpenHint').textContent = hint;
+  $('#cfgOpenBtn').hidden = !canOperate || open.isOpen;
+  $('#cfgCloseBtn').hidden = !canOperate || !open.isOpen;
+  ['#cfgOpenBtn', '#cfgCloseBtn', '#cfgSave', '#cfgNotice', '#cfgOpenAt', '#cfgCloseAt', '#cfgHold'].forEach((sel) => { const el = $(sel); if (el) el.disabled = !canOperate; });
+  if (t.fillConfig) {
+    $('#cfgNotice').value = cfg.notice || '';
+    $('#cfgOpenAt').value = isoToLocalInput(cfg.openAt);
+    $('#cfgCloseAt').value = isoToLocalInput(cfg.closeAt);
+    $('#cfgHold').value = cfg.holdMinutes || 3;
+    t.fillConfig = false;
+  }
+  const apiInput = $('#cfgApiUrl');
+  if (document.activeElement !== apiInput) apiInput.value = getApiUrl();
+  const u = getApiUrl();
+  $('#cfgApiStatus').textContent = isDemo()
+    ? '지금 상태: 데모 모드 — 구글 시트에 연결되지 않았습니다. (이 브라우저에만 저장)'
+    : '지금 상태: 연결됨 — ' + (u.length > 60 ? u.slice(0, 44) + '…' + u.slice(-10) : u);
+  $('#demoPanel').hidden = !isDemo();
+}
+
+/* ── ④ 관리자 계정 (총괄) ────────────────────────────────── */
+function renderAdminsTab() {
+  const d = state.teacher.data;
+  const admins = d.admins || [];
+  const meId = d.admin ? d.admin.adminId : '';
+  let html = '<thead><tr><th>관리자 아이디</th><th>이름</th><th>역할</th><th>상태</th><th>갱신</th><th></th></tr></thead><tbody>';
+  admins.forEach((a) => {
+    html += '<tr><td><span class="code-mono" style="font-size:13px;letter-spacing:.06em">' + esc(a.adminId) + '</span>' + (a.adminId === meId ? ' <span class="note-tag">나</span>' : '') + '</td>' +
+      '<td>' + esc(a.label || '') + '</td>' +
+      '<td>' + esc(ROLE_KO[a.role] || a.role) + ' <span class="muted" style="font-size:11px">(' + esc(a.role) + ')</span></td>' +
+      '<td>' + (a.active ? '<span class="badge green">사용</span>' : '<span class="badge gray">중지</span>') + '</td>' +
+      '<td class="muted" style="font-size:11.5px">' + esc(a.updatedAt ? fmtTime(a.updatedAt) : '') + '</td>' +
+      '<td><button type="button" class="btn ghost xs" data-admin-act="resetpw" data-admin="' + esc(a.adminId) + '">비밀번호 재발급</button> ' +
+        '<button type="button" class="btn ghost xs" data-admin-act="' + (a.active ? 'disable' : 'enable') + '" data-admin="' + esc(a.adminId) + '">' + (a.active ? '사용 중지' : '다시 사용') + '</button></td></tr>';
+  });
+  html += '</tbody>';
+  $('#tAdminTable').innerHTML = html;
+  const sec = state.teacher.secret;
+  $('#tAdminSecret').innerHTML = sec
+    ? '<div class="secret-line"><b>' + esc(sec.title) + '</b> · 아이디 <code>' + esc(sec.adminId) + '</code> · 비밀번호 <code>' + esc(sec.password) + '</code>' +
+      '<button type="button" class="btn soft xs" id="tSecretCopy">복사</button><span class="muted" style="font-size:11.5px">※ 이 화면을 벗어나거나 새로고침하면 다시 볼 수 없습니다.</span></div>'
+    : '';
+}
+
+/* ── 관리자 화면 이벤트 ──────────────────────────────────── */
+$('#tLoginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const et = $('#tLoginErr');
+  et.hidden = true;
+  const adminId = $('#tAdminId').value.trim().toUpperCase();
+  const password = $('#tAdminPw').value;
+  if (!adminId || !password) { et.textContent = '관리자 아이디와 비밀번호를 모두 입력해 주세요.'; et.hidden = false; return; }
+  const btn = $('#tLoginBtn');
+  btn.disabled = true; btn.textContent = '확인 중…';
+  const res = await api('admin_login', { adminId: adminId, password: password });
+  btn.disabled = false; btn.textContent = '로그인';
+  if (!res.ok) { et.textContent = res.message || '로그인하지 못했습니다.'; et.hidden = false; return; }
+  state.teacher.token = res.token;
+  state.teacher.admin = res.admin;
+  state.teacher.data = null;
+  state.teacher.secret = null;
+  state.teacher.fillConfig = true;
+  teacherSaveAuth();
+  $('#tAdminPw').value = '';
+  const d = await loadDashboard(false);
+  if (d && d.ok) toast((res.admin.label || res.admin.adminId) + '님, 관리자 화면에 오셨습니다.');
+});
+$('#tAdminId').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16); });
+$('#tDemoChips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-t-demo]');
+  if (!b) return;
+  const c = b.dataset.tDemo === 'master' ? DEMO_ADMIN_MASTER : DEMO_ADMIN_STAFF;
+  $('#tAdminId').value = c.adminId;
+  $('#tAdminPw').value = c.password;
+  const form = $('#tLoginForm');
+  if (form.requestSubmit) form.requestSubmit(); else $('#tLoginBtn').click();
+});
+$('#tTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]');
+  if (!b || b.hidden) return;
+  state.teacher.tab = b.dataset.tab;
+  if (state.teacher.tab === 'config') state.teacher.fillConfig = true;
+  if (state.teacher.tab !== 'admins') state.teacher.secret = null;
+  renderTeacher();
+  if (state.teacher.tab === 'seats' || state.teacher.tab === 'codes' || state.teacher.tab === 'admins') loadDashboard(true);
+});
+$('#tToStudent').addEventListener('click', async () => {
+  state.view = 'student';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  await refreshStatus(true);          /* 관리자가 바꾼 오픈/마감 상태를 바로 반영 */
+  if (state.session) await refreshSession(true);
+  render();
+});
+$('#tLogout').addEventListener('click', async () => {
+  const token = state.teacher.token;
+  teacherClearAuth();
+  if (token) api('admin_logout', { token: token });
+  renderTeacher();
+  toast('관리자 로그아웃되었습니다.');
+});
+$('#tOpenCard').addEventListener('click', async (e) => {
+  if (e.target.closest('#tOpenNow')) await doSetOpen(true);
+  else if (e.target.closest('#tCloseNow')) await doSetOpen(false);
+});
+$('#cfgOpenBtn').addEventListener('click', () => doSetOpen(true));
+$('#cfgCloseBtn').addEventListener('click', () => doSetOpen(false));
+
+/* ① 고유코드 */
+$('#tGrade').addEventListener('change', (e) => { state.teacher.grade = e.target.value; state.teacher.cls = 'all'; renderCodesTab(); });
+$('#tClass').addEventListener('change', (e) => { state.teacher.cls = e.target.value; renderCodesTab(); });
+$('#tGenKeep').addEventListener('click', async () => {
+  const btn = $('#tGenKeep');
+  btn.disabled = true;
+  const res = await api('admin_generate_codes', { token: state.teacher.token, mode: 'keep' });
+  btn.disabled = false;
+  if (!res.ok) { toast(res.message || '코드를 만들지 못했어요.'); return; }
+  toast('고유코드 ' + res.created + '개 새로 생성 · 기존 ' + res.kept + '개 유지', 3200);
+  await loadDashboard(true);
+});
+$('#tGenReset').addEventListener('click', async () => {
+  const ok = await confirmDialog('전체 고유코드를 새로 만들까요?', '532명 전원의 고유코드가 새 난수로 바뀝니다.\n이미 나눠 준 배부표와 코드는 모두 쓸 수 없게 되니, 인쇄·배부를 다시 해야 합니다.', '전체 초기화', { kind: 'danger-soft', cancelLabel: '닫기' });
+  if (!ok) return;
+  const res = await api('admin_generate_codes', { token: state.teacher.token, mode: 'reset' });
+  if (!res.ok) { toast(res.message || '코드를 만들지 못했어요.'); return; }
+  toast('고유코드 532개를 모두 새로 만들었습니다. 새 배부표를 인쇄해 주세요.', 3200);
+  await loadDashboard(true);
+});
+$('#tCodeTable').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-reissue]');
+  if (!b) return;
+  const sid = b.dataset.reissue;
+  const ok = await confirmDialog('고유코드를 재발급할까요?', '학번 ' + sid + ' (' + studentLabel(sid) + ')의 고유코드를 새로 만듭니다.\n지금 쓰던 코드는 바로 쓸 수 없게 됩니다.', '재발급');
+  if (!ok) return;
+  const res = await api('admin_reissue_code', { token: state.teacher.token, studentId: sid });
+  if (!res.ok) { toast(res.message || '재발급하지 못했어요.'); return; }
+  await loadDashboard(true);
+  await infoDialog('새 고유코드', '학번 ' + sid + ' (' + studentLabel(sid) + ')\n새 고유코드: ' + res.code + '\n\n기존 코드는 이제 쓸 수 없습니다. 학생에게 새 코드를 알려 주세요.', '확인');
+});
+$('#tPrint').addEventListener('click', () => {
+  const list = filteredCodes().filter((c) => c.code);
+  if (!list.length) { toast('인쇄할 고유코드가 없습니다. [빠진 코드만 생성]을 먼저 눌러 주세요.'); return; }
+  $('#printArea').innerHTML = buildPrintArea(list);
+  setTimeout(() => { try { window.print(); } catch (e) {} }, 60);
+});
+$('#tCsv').addEventListener('click', () => {
+  const list = filteredCodes();
+  if (!list.length) { toast('내려받을 코드가 없습니다.'); return; }
+  const csv = '\uFEFF' + buildCsvText(list);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '월곡제_고유코드_' + codeFileLabel() + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('CSV 파일을 내려받았습니다: ' + a.download, 3200);
+});
+$('#tImportBtn').addEventListener('click', async () => {
+  const csv = $('#tImportText').value;
+  $('#tImportErr').hidden = true; $('#tImportOk').hidden = true;
+  if (!csv.trim()) { $('#tImportErr').textContent = '붙여넣은 내용이 없습니다.'; $('#tImportErr').hidden = false; return; }
+  const ok = await confirmDialog('CSV 코드를 가져올까요?', '입력한 학번의 고유코드가 CSV 값으로 바뀝니다. 적지 않은 학번은 그대로 둡니다.', '가져오기');
+  if (!ok) return;
+  const res = await api('admin_import_codes', { token: state.teacher.token, csv: csv });
+  if (!res.ok) { $('#tImportErr').textContent = res.message || '가져오지 못했습니다.'; $('#tImportErr').hidden = false; return; }
+  $('#tImportOk').textContent = '고유코드 ' + res.imported + '명분을 가져왔습니다.';
+  $('#tImportOk').hidden = false;
+  toast('CSV 코드를 가져왔습니다.');
+  await loadDashboard(true);
+});
+
+/* ② 좌석 현황 */
+$('#tSeatFilter').addEventListener('change', (e) => { state.teacher.seatFilter = e.target.value; renderSeatsTab(); });
+$('#tShowEnded').addEventListener('change', (e) => { state.teacher.showEnded = e.target.checked; renderSeatsTab(); });
+$('#tSeatsRefresh').addEventListener('click', async () => { await loadDashboard(true); toast('최신 현황을 불러왔어요.'); });
+$('#tSeatList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-t-seat-act]');
+  if (!b) return;
+  const act = b.dataset.tSeatAct;
+  const seatId = b.dataset.seat;
+  const bookingId = b.dataset.booking;
+  if (act === 'del') {
+    const ok = await confirmDialog('신청을 삭제할까요?', seatId + ' 좌석의 신청(' + bookingId + ')을 취소 처리합니다. 대기 중인 팀이면 초대받은 친구들에게도 종료로 보입니다.', '신청 삭제', { kind: 'danger-soft', cancelLabel: '닫기' });
+    if (!ok) return;
+    const res = await api('admin_cancel_booking', { token: state.teacher.token, bookingId: bookingId });
+    if (!res.ok) { toast(res.message || '삭제하지 못했습니다.'); return; }
+    toast('신청을 삭제(취소)했습니다.');
+    await loadDashboard(true);
+  } else if (act === 'reset') {
+    const ok = await confirmDialog(seatId + ' 좌석을 비울까요?', '이 좌석의 확정된 팀과 예약대기중인 신청을 모두 취소 처리합니다.\n학생들에게는 [동의 현황]에 종료 안내가 보입니다.', '확정 취소·비우기', { kind: 'danger-soft', cancelLabel: '닫기' });
+    if (!ok) return;
+    const res = await api('admin_reset_seat', { token: state.teacher.token, seatId: seatId });
+    if (!res.ok) { toast(res.message || '비우지 못했습니다.'); return; }
+    toast(seatId + ' 좌석을 비웠습니다. (' + (res.cleared || 0) + '건 취소)');
+    await loadDashboard(true);
+  } else if (act === 'block') {
+    const ok = await confirmDialog(seatId + ' 좌석을 강제 마감할까요?', '이 좌석은 학생에게 [마감]으로 보이고 새로 신청할 수 없습니다. 대기 중인 신청은 종료됩니다.', '강제 마감', { kind: 'danger-soft', cancelLabel: '닫기' });
+    if (!ok) return;
+    const res = await api('admin_block_seat', { token: state.teacher.token, seatId: seatId, blocked: true });
+    if (!res.ok) { toast(res.message || '마감하지 못했습니다.'); return; }
+    toast(seatId + ' 좌석을 강제 마감했습니다.');
+    await loadDashboard(true);
+  } else if (act === 'unblock') {
+    const res = await api('admin_block_seat', { token: state.teacher.token, seatId: seatId, blocked: false });
+    if (!res.ok) { toast(res.message || '해제하지 못했습니다.'); return; }
+    toast(seatId + ' 좌석의 강제 마감을 풀었습니다.');
+    await loadDashboard(true);
+  }
+});
+
+/* ③ 운영 설정 */
+$('#cfgSave').addEventListener('click', async () => {
+  const holdRaw = Number($('#cfgHold').value);
+  if (!isFinite(holdRaw) || holdRaw !== Math.round(holdRaw) || holdRaw < 1 || holdRaw > 30) {
+    toast('예약대기(홀드) 시간은 1~30분 사이 정수로 정해 주세요.'); return;
+  }
+  const patch = {
+    notice: $('#cfgNotice').value.trim(),
+    openAt: localInputToIso($('#cfgOpenAt').value),
+    closeAt: localInputToIso($('#cfgCloseAt').value),
+    holdMinutes: holdRaw
+  };
+  if (patch.openAt && patch.closeAt && Date.parse(patch.openAt) >= Date.parse(patch.closeAt)) {
+    toast('오픈 시각은 마감 시각보다 빨라야 해요.'); return;
+  }
+  const res = await api('admin_update_config', { token: state.teacher.token, patch: patch });
+  if (!res.ok) { toast(res.message || '저장하지 못했어요.'); return; }
+  state.teacher.fillConfig = true;
+  toast('운영 설정을 저장했습니다.');
+  await loadDashboard(true);
+});
+$('#cfgApiTest').addEventListener('click', async () => {
+  const url = $('#cfgApiUrl').value.trim();
+  const el = $('#cfgApiStatus');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.test(url)) {
+    el.textContent = '주소 형식을 확인하세요: https://script.google.com/macros/s/AKfy…/exec';
+    return;
+  }
+  el.textContent = '연결 확인 중…';
+  const r = await testApiUrl(url);
+  if (r.ok) {
+    const st = r.status;
+    el.textContent = '✔ 연결 성공 · ' + (st.isOpen ? '예매 열림' : '예매 닫힘') + ' · 마감된 좌석 ' + ((st.seats || []).length) + '곳 · 서버 시각 ' + fmtTime(st.serverNow);
+  } else {
+    el.textContent = '✖ ' + r.message;
+  }
+});
+$('#cfgApiSave').addEventListener('click', async () => {
+  const url = $('#cfgApiUrl').value.trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.test(url)) {
+    toast('주소 형식을 확인하세요: https://script.google.com/macros/s/AKfy…/exec');
+    return;
+  }
+  const ok = await confirmDialog('이 주소로 연결할까요?', '이 브라우저는 이제 구글 시트(실제 서버)와 연결됩니다.\n지금까지의 데모 데이터는 더 이상 보이지 않고, 관리자 계정도 다시 로그인해야 합니다.', '연결 저장');
+  if (!ok) return;
+  try { localStorage.setItem(API_LS_KEY, url); } catch (e) {}
+  teacherClearAuth(); clearSession();
+  state.view = 'student'; state.step = 1; state.status = null;
+  await refreshStatus(true);
+  render();
+  toast('연결을 저장했습니다. 실제 서버 모드로 바뀌었습니다.', 3200);
+});
+$('#cfgApiClear').addEventListener('click', async () => {
+  let hasLocal = false;
+  try { hasLocal = !!localStorage.getItem(API_LS_KEY); } catch (e) {}
+  if (!hasLocal) { toast(isDemo() ? '이미 데모 모드입니다.' : '이 기기에 저장된 주소는 없습니다. (index.html 상수에 적힌 주소는 지울 수 없어요)'); return; }
+  const ok = await confirmDialog('연결을 해제할까요?', '이 브라우저에서 구글 시트 주소를 지우고 데모 모드로 돌아갑니다. 시트의 데이터는 그대로 남습니다.', '연결 해제');
+  if (!ok) return;
+  try { localStorage.removeItem(API_LS_KEY); } catch (e) {}
+  teacherClearAuth(); clearSession();
+  state.view = 'student'; state.step = 1; state.status = null;
+  await refreshStatus(true);
+  render();
+  toast(isDemo() ? '데모 모드로 돌아왔습니다.' : '저장된 주소를 지웠습니다. (index.html 상수 주소 사용 중)');
+});
+$('#cfgPwSave').addEventListener('click', async () => {
+  const errEl = $('#cfgPwErr'), okEl = $('#cfgPwOk');
+  errEl.hidden = true; okEl.hidden = true;
+  const cur = $('#cfgCurPw').value;
+  const np = $('#cfgNewPw').value.trim();
+  const np2 = $('#cfgNewPw2').value.trim();
+  if (!cur) { errEl.textContent = '현재 비밀번호를 입력해 주세요.'; errEl.hidden = false; return; }
+  if (!/^[A-Za-z0-9!@#$%^&*()_\-+=.]{8,64}$/.test(np)) { errEl.textContent = '새 비밀번호는 영문/숫자/기호 8~64자로 정해 주세요.'; errEl.hidden = false; return; }
+  if (np !== np2) { errEl.textContent = '새 비밀번호를 두 번 입력한 값이 서로 달라요.'; errEl.hidden = false; return; }
+  const res = await api('admin_change_password', { token: state.teacher.token, currentPassword: cur, newPassword: np });
+  if (!res.ok) { errEl.textContent = res.message || '바꾸지 못했어요.'; errEl.hidden = false; return; }
+  $('#cfgCurPw').value = ''; $('#cfgNewPw').value = ''; $('#cfgNewPw2').value = '';
+  okEl.textContent = '비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.'; okEl.hidden = false;
+  toast('비밀번호를 바꿨습니다.');
+});
+$('#cfgDemoReset').addEventListener('click', async () => {
+  const ok = await confirmDialog('데모 데이터를 초기화할까요?', '이 브라우저의 데모 코드·신청·설정이 처음 샘플 상태로 돌아갑니다.', '초기화', { kind: 'danger-soft', cancelLabel: '닫기' });
+  if (!ok) return;
+  await api('__reset');
+  teacherClearAuth(); clearSession();
+  state.view = 'student'; state.step = 1; state.status = null;
+  await refreshStatus(true);
+  render();
+  toast('데모 데이터를 초기화했습니다.');
+});
+
+/* ④ 관리자 계정 */
+$('#tAdminAdd').addEventListener('click', async () => {
+  const vals = await showFormModal({
+    title: '새 관리자 추가',
+    body: '역할과 이름을 정하면 아이디(WG-XXXXXX)와 10자리 난수 비밀번호가 새로 만들어집니다.',
+    fields: [
+      { name: 'role', label: '역할', kind: 'select', options: [
+        { value: 'staff', label: 'staff · 조회·재발급 담당' },
+        { value: 'admin', label: 'admin · 운영 관리자' },
+        { value: 'master', label: 'master · 총괄 관리자' }
+      ] },
+      { name: 'label', label: '이름/메모', placeholder: '예: 체육부 담당', maxlength: 40 }
+    ],
+    okLabel: '만들기'
+  });
+  if (!vals) return;
+  const res = await api('admin_create_admin', { token: state.teacher.token, role: vals.role, label: vals.label });
+  if (!res.ok) { toast(res.message || '만들지 못했습니다.'); return; }
+  state.teacher.secret = { title: '새 관리자 계정이 만들어졌습니다', adminId: res.adminId, password: res.password };
+  await loadDashboard(true);
+  await infoDialog('새 관리자 계정', '아이디: ' + res.adminId + '\n비밀번호: ' + res.password + '\n\n이 정보는 지금 한 번만 보입니다. 안전한 곳에 적어 두세요.', '확인');
+});
+$('#tAdminTable').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-admin-act]');
+  if (!b) return;
+  const id = b.dataset.admin;
+  const act = b.dataset.adminAct;
+  if (act === 'resetpw') {
+    const ok = await confirmDialog('비밀번호를 재발급할까요?', id + ' 계정의 비밀번호를 새 난수로 바꿉니다.\n지금 쓰던 비밀번호는 바로 쓸 수 없게 됩니다.', '재발급');
+    if (!ok) return;
+    const res = await api('admin_reset_password', { token: state.teacher.token, adminId: id });
+    if (!res.ok) { toast(res.message || '재발급하지 못했습니다.'); return; }
+    state.teacher.secret = { title: '비밀번호가 재발급되었습니다', adminId: res.adminId, password: res.password };
+    await loadDashboard(true);
+    await infoDialog('새 비밀번호', '아이디: ' + res.adminId + '\n새 비밀번호: ' + res.password + '\n\n이 정보는 지금 한 번만 보입니다.', '확인');
+  } else {
+    const want = act === 'enable';
+    const ok = await confirmDialog(want ? '계정을 다시 사용할까요?' : '계정 사용을 중지할까요?', id + ' 계정을 ' + (want ? '다시 사용할 수 있게 합니다.' : '중지합니다. 이 계정으로는 로그인할 수 없게 됩니다.'), want ? '다시 사용' : '사용 중지', want ? {} : { kind: 'danger-soft', cancelLabel: '닫기' });
+    if (!ok) return;
+    const res = await api('admin_set_active', { token: state.teacher.token, adminId: id, active: want });
+    if (!res.ok) { toast(res.message || '바꾸지 못했습니다.'); return; }
+    toast(want ? '계정을 다시 사용하도록 했습니다.' : '계정을 중지했습니다.');
+    await loadDashboard(true);
+  }
+});
+$('#tAdminSecret').addEventListener('click', (e) => {
+  if (e.target.closest('#tSecretCopy') && state.teacher.secret) {
+    const s = state.teacher.secret;
+    copyText('관리자 아이디: ' + s.adminId + '\n비밀번호: ' + s.password);
+  }
+});
+
+/* 관리자 화면 자동 새로고침(15초, 좌석 현황 탭) */
+setInterval(async () => {
+  if (state.view !== 'teacher' || !state.teacher.token || !state.teacher.data || document.hidden) return;
+  if (state.teacher.tab === 'seats') await loadDashboard(true);
+}, 15000);
+
+/* ═══════════════════════════════════════════════════════════
+ *  시작
+ * ═══════════════════════════════════════════════════════════ */
+async function init() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    if (s && s.studentId && s.code) {
+      state.session = s;
+      const res = await api('login', { studentId: s.studentId, code: s.code });
+      if (res && res.ok) { state.me = res; state.session.studentId = res.studentId; saveSession(); }
+      else { state.session = null; try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} }
+    }
+  } catch (e) {}
+  await refreshStatus(true);
+  if ((location.hash || '').toLowerCase() === '#teacher') {
+    await openTeacherView();
+    return;
+  }
+  state.step = (state.session && state.me) ? landingStep() : 1;
+  render();
+}
+window.addEventListener('hashchange', () => {
+  if ((location.hash || '').toLowerCase() === '#teacher' && state.view !== 'teacher') openTeacherView();
+});
+init();
+
+})();
+
+</script>
+</body>
+</html>

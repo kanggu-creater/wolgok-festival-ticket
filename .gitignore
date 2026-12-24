@@ -1,0 +1,7 @@
+# ⚠ 절대 공개 저장소에 올리지 말 것 — 학생 고유코드 · 관리자 계정 난수표
+downloads/
+*.csv
+*고유코드*.html
+*난수표*
+test/shots/
+test/.backend_harness.html
