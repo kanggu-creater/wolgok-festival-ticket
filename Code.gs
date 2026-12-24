@@ -134,7 +134,7 @@ function doGet(e) {
     var p = (e && e.parameter) || {};
     var action = String(p.action || (p.ping ? 'ping' : 'status')).toLowerCase();
     if (action === 'ping') return out_({ ok: true, service: 'wolgok-festival-ticket', now: nowIso_() });
-    if (action === 'status') return out_(withLock_(function () { return apiStatus_(); }));
+    if (action === 'status') return out_(apiStatus_());
     return out_({ ok: true, service: 'wolgok-festival-ticket', message: '이 주소는 예매 화면(index.html)이 사용하는 백엔드입니다. ?action=status 로 상태를 볼 수 있습니다.' });
   } catch (err) {
     return out_({ ok: false, code: 'SERVER_ERROR', message: String(err && err.message ? err.message : err) });
@@ -159,7 +159,7 @@ function dispatch_(p) {
   var action = String(p.action || '').trim();
   switch (action) {
     /* 학생 (status·login 도 잠금 안에서 만료된 홀드를 먼저 정리한다) */
-    case 'status': return withLock_(function () { return apiStatus_(); });
+    case 'status': return apiStatus_();
     case 'login': return withLock_(function () { return apiLogin_(p); });
     case 'apply': return withLock_(function () { return apiApply_(p); });
     case 'respond': return withLock_(function () { return apiRespond_(p); });
@@ -500,12 +500,16 @@ function apiStatus_() {
   var st = openState_(cfg);
   var blocked = blockedSet_(cfg);
   var bookings = readBookings_();
-  expireStale_(bookings, Date.now());
+  var nowMs = Date.now();
   var agg = {};
   SEAT_DEFS.forEach(function (s) { agg[s.id] = { seatId: s.id, state: '', expiresAt: '' }; });
   bookings.forEach(function (b) {
     var a = agg[b.seatId];
     if (!a) return;
+    if (b.status === 'pending' && b.expiresAt) {
+      var expMs = new Date(b.expiresAt).getTime();
+      if (!isNaN(expMs) && nowMs >= expMs) return;
+    }
     if (b.status === 'confirmed') { a.state = 'confirmed'; a.expiresAt = ''; }
     else if (b.status === 'pending' && !a.state) { a.state = 'pending'; a.expiresAt = b.expiresAt || ''; }
   });
